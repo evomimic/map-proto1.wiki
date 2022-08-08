@@ -3,6 +3,7 @@
 **Actor:** Human Agent
 
 **Preconditions:**
+
 Human Agent is viewing the MAP Home Page.
 
 **Post-conditions:**
