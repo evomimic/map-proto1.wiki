@@ -14,7 +14,8 @@
 1. This use case starts when a Human Agent selects _Select a Type_ from the MAP Home Page.
 2. The system responds by presenting a drop menu that includes the option to DEFINE A NEW HOLON TYPE as well as a list of the names of existing holon types.
 3. The agent selects their desired option.
-4. If the agent selected DEFINE A NEW HOLON TYPE, include <>. Otherwise, the system responds by display the properties of the selected holon type.
+4. If the agent selected DEFINE A NEW HOLON TYPE, include <>. Otherwise, the system responds by display the properties of the selected holon type. The option to Select a Holon is also enabled.
+
 
 ## Alternate Flows
 
