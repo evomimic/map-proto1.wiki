@@ -1,5 +1,7 @@
-**Description:** This use case enables a Human Agent to view the MAP Home Page. This serves as a common launch point for other use cases. 
+**Description:** This use case enables a Human Agent to view the MAP Home Page. This serves as a common launch point for other use cases.
+ 
 **Actor:** Human Agent
+
 **Preconditions:**
 
 **Post-conditions:**
