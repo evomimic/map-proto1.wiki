@@ -15,14 +15,6 @@ Human Agent is viewing the MAP Home Page.
 3. The agent selects their desired option.
 4. If the agent selected DEFINE A NEW HOLON TYPE, include <>. Otherwise, the system responds by display the properties of the selected holon type.
 
-
-Initiating Actor: MAP Developer
-Other Actors: 
-
-Preconditions:
-MAP Developer has launched MAP Prototype Application which presents the MAP Prototype 1 Home Page offering buttons for each of the MAP Prototype 1 concrete use cases
-
-
 ## Alternate Flows
 
 ## Wireframes
