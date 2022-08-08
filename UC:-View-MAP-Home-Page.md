@@ -15,6 +15,8 @@
 ## Alternate Flows
 
 ## Wireframes
+
+MAP Home Page:
 ![](https://github.com/evomimic/map-proto1/blob/386c9fc4cd7425750cd8eee296ad75a317aba82f/images/MAPHomePage.png)
 
 ## Issues
