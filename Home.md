@@ -6,6 +6,6 @@ This is the home page for initial MAP prototype's Use Case Model.The intent is t
 
 The following diagram describes the use cases offered by MAP Prototype 1. Each use case is described on its own wiki page.
 
-
+![](https://github.com/evomimic/map-proto1/blob/c64ee8c73de2a03ab0d47c92a67f1e4728e57c86/images/Proto1UseCaseModel.png)
 
 Use cases are written from the perspective of a generic Human Agent actor describing only what is visible to the actor, not internal processes.  
