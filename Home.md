@@ -1,19 +1,11 @@
-Welcome to the map-proto1 wiki!
-
 # MAP Prototype 1 Use Case Model
+
+This is the home page for initial MAP prototype's Use Case Model.The intent is to start with a small prototype that represents a _vertical slice_ of MAP functionality and can serve as a base for expansion. 
 
 ## Use Case Model Diagram
 
-The following diagram describes the use cases offered by MAP Prototype 1. 
+The following diagram describes the use cases offered by MAP Prototype 1. Each use case is described on its own wiki page.
 
-## Use Case Subsystem: map-meta-space
-The following use cases are provided by the map-meta-space Use Case Subsystem
-Define Object Type
-Select Object Type
 
-## Use Case Subsystem: map-holon-space
-Create Holon
-Select Object Type
-Define Object Type
 
-Use cases are written from the perspective of a generic Person Agent actor describing only what is visible to the actor, not internal processes.  
+Use cases are written from the perspective of a generic Human Agent actor describing only what is visible to the actor, not internal processes.  
