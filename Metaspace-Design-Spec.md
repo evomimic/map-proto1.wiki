@@ -41,6 +41,8 @@ As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/
 
 `commit` -- commits the changes staged in a TypeDescriptorBuilder (sub-)hierarchy. Commit can be applied at any level of the TypeBuilderHierarchy. It is during the commit process that semantic version numbers are derived based on the set of changes accumulated prior to the commit. 
 
+`cancel` -- abandons the changes for a version. 
+
 `deprecate` -- a version of a TypeDescriptor can be marked as deprecated. This signals intent to no longer support this (and earlier) versions of the TypeDescriptor. A DeprecationPolicy  
 `deactivate`  
 `archive`  
@@ -53,7 +55,7 @@ There are various ways of dealing with the fact than more than one person may wa
 1. Optimistic Concurrency Control
 1. Conflict-Free Replicated Data Types (CRDT's) 
 
-To keep things simple for the prototype (where concurrent access is expected to be rare), the pessimistic approach will be used. When a person attempts to update a `TypeDescriptor`, the system attempts to get a `write-lock` on the `TypeDescriptor`. If someone else has already holds the `write-lock`, the request fails and the editor gets a message to "Try Again Later". Otherwise, the the lock request is granted and held until the person either `commits` their changes (creating a new version) or `cancels` their update. 
+To keep things simple for the prototype (where concurrent access is expected to be rare), the pessimistic approach will be used. When a person attempts to update a `TypeDescriptor` via `derive...from`, the system attempts to get a `write-lock` on the `TypeDescriptor`. If someone else has already holds the `write-lock`, the request fails and the editor gets a message to "Try Again Later". Otherwise, the the lock request is granted and held until the person either `commits` their changes (creating a new version) or `cancels` their update. 
 
 ### Locking Granularity
 
