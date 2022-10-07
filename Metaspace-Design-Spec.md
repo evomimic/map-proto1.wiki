@@ -47,6 +47,17 @@ As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/
 `delete`  
  
 ## Managing Concurrency
+There are various ways of dealing with the fact than more than one person may want to edit a `TypeDescriptor` at the same time:
+1. Pessimistic Concurrency Control (locking)
+1. Checkout/Checkin (with or without merge resolution)
+1. Optimistic Concurrency Control
+1. Conflict-Free Replicated Data Types (CRDT's) 
+
+To keep things simple for the prototype (where concurrent access is expected to be rare), the pessimistic approach will be used. When a person attempts to update a `TypeDescriptor`, the system attempts to get a `write-lock` on the `TypeDescriptor`. If someone else has already holds the `write-lock`, the request fails and the editor gets a message to "Try Again Later". Otherwise, the the lock request is granted and held until the person either `commits` their changes (creating a new version) or `cancels` their update. 
+
+### Locking Granularity
+
+Note that modifying a non-leaf TypeDescriptor causes version propagation up its containment hierarchy. Thus, to avoid conflicts, locking should be done at the root level of the hierarchy.  
 
 ## Rules for Classifying Changes as Breaking, Non-Breaking, or Bug-Fix
 
