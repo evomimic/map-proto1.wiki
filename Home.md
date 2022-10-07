@@ -1,4 +1,6 @@
-# MAP Prototype 1 Use Case Model
+# MAP Design
+
+
 
 This is the home page for initial MAP prototype's Use Case Model. The intent is to start with a small prototype that represents a _vertical slice_ of MAP functionality and can serve as a base for expansion. The initial slice will include the ability:
 * to create, select and view holon types and holons
