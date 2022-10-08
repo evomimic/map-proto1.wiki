@@ -40,10 +40,13 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 
 `clone ... from`  -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` will have its own `uid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned.
 
-`derive ... from` -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` is considered to be a new version of the `TypeDescriptor` from which it was derived. It retains  the same `uid` as its predecessor. The builder determines the appropriate semantic version based on the set of changes tracked by that builder. NOTES: 
-    * If `derive...from` is invoked on a TypeDescriptor that has a parent, derive_from is first invoked on its parent. This process continues until a TypeDescriptor is reached that does not have a parent (see [Semantic Version Propagation](#semantic-version-propagation)).
+`derive ... from` -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` is considered to be a new version of the `TypeDescriptor` from which it was derived. It retains  the same `uid` as its predecessor. The builder determines the appropriate semantic version based on the set of changes tracked by that builder. 
 
-`commit` -- commits the changes staged in a TypeDescriptorBuilder (sub-)hierarchy. Commit can be applied at any level of the TypeBuilderHierarchy. It is during the commit process that semantic version numbers are derived based on the set of changes accumulated prior to the commit. 
+    NOTES: 
+
+    * If derive...from is invoked on a TypeDescriptor that has a parent, derive_from is first invoked on its parent. This process continues transitively until a TypeDescriptor is reached that does not have a parent (see [Semantic Version Propagation](#semantic-version-propagation)).
+
+`commit` -- commits the changes staged in a TypeDescriptorBuilder (sub-)hierarchy. Commit can be applied at any level of the TypeBuilderHierarchy. It is during the commit process that semantic version numbers are derived based on the set of changes accumulated prior to the commit. For this reason, if commit is applied to a non-leaf TypeDescriptorBuilder, commits are applied bottoms-up.
 
 `cancel` -- abandons the changes for a version. 
 
