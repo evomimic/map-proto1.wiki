@@ -6,6 +6,6 @@ This is the home page for the design of the initial MAP prototype. The intent is
 * to interact with holon types and holons via a DAHN 2D Canvas Visualizer, DAHN Node Visualizer, DAHN String Property Visualizer.
 
 The prototype design is expressed in the following:
-* Use Case Model
-* Metaspace Design Spec
+* [Use Case Model](https://github.com/evomimic/map-proto1/wiki/MAP-Prototype-Use-Case-Model)
+* [Metaspace Design Spec](https://github.com/evomimic/map-proto1/wiki/Metaspace-Design-Spec)
 
