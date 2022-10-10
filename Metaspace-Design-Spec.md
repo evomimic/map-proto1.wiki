@@ -32,8 +32,6 @@ As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/
 As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented.  
 
 
-
-
 ## Functions
 
 `create`  -- creates a new `TypeDescriptorBuilder` of a specified type. When committed, a new `uid` is generated for the new TypeDescriptor and its initial version number is assigned.
@@ -55,20 +53,17 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 `archive`  
 `delete`  
  
-## Managing Concurrency
+## Metaspace Governance
+
+`TypeDescriptors` contain the information DAHN Visualizers require in order to present and allow interaction with MAP Holons and provide a common vocabulary for defining the _Information Access Agreements_ that form a part of _Service Offers_ and _Agreements_. Thus, changing the definition of a `TypeDescriptor` could break existing visualizers and/or _Information Access Agreements_. This is the motivation for adopting semantic versioning, the update-on-version principle and the pull model that allows visualizers and Service Offers to decide when they want to adopt a new version of a `TypeDescriptor`. 
+
 There are various ways of dealing with the fact than more than one person may want to edit a `TypeDescriptor` at the same time:
 1. Pessimistic Concurrency Control (locking)
 1. Checkout/Checkin (with or without merge resolution)
 1. Optimistic Concurrency Control
-1. Conflict-Free Replicated Data Types (CRDT's) 
+1. Conflict-Free Replicated Data Types (CRDT's)
 
-To keep things simple for the prototype (where concurrent access is expected to be rare), the pessimistic approach will be used. When a person attempts to update a `TypeDescriptor` via `derive...from`, the system attempts to get a `write-lock` on the `TypeDescriptor`. If someone else has already holds the `write-lock`, the request fails and the editor gets a message to "Try Again Later". Otherwise, the the lock request is granted and held until the person either `commits` their changes (creating a new version) or `cancels` their update. 
 
-### Locking Granularity
-
-Note that modifying a non-leaf `TypeDescriptor` causes version propagation up its containment hierarchy. Thus, to avoid conflicts, locking should be done at the root level of the hierarchy.
-
-### Implicit Lock Acquisition  
 
 ## Rules for Classifying Changes as Breaking, Non-Breaking, or Bug-Fix
 
