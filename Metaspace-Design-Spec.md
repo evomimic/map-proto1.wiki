@@ -6,7 +6,7 @@ The intent of this document is to specify the design of the **_Metaspace_** comp
 
 Governance of the evolution of a Metaspace involves three related challenges:
 1. Allowing concurrent updates to a Metaspace by multiple cell agents, with [Strong Eventual Consistency (SEC)](https://en.wikipedia.org/wiki/Eventual_consistency)
-1. Allowing orderly uptake of new versions of TypeDescriptors by components that depend upon TypeDescriptors (e.g, Visualizers and IAA)
+1. Allowing orderly uptake of new versions of `TypeDescriptors` by components that depend upon those `TypeDescriptors` (e.g, Visualizers and IAA)
 1. Enabling Metaspace stewards to manage the _health_ of the Metaspace (avoiding epistemic pollution of the commons)
 
 ## Concurrent Updates
