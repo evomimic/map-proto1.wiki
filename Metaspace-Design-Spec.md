@@ -47,7 +47,7 @@ This section specifies the _create_, _update_ and _delete_ behaviors offered by 
 ## TypeDescriptor Lifecycle
 Instead they must go through a lifecycle process:
 
-    **built** -> **committed** -> **pre-release **-> **released** -> **deprecated** -> **tombstoned** -> **deleted**
+**built** -> **committed** -> **pre-release **-> **released** -> **deprecated** -> **tombstoned** -> **deleted**
 
 TODO: add descriptions for each state and the triggers for each transition
 
