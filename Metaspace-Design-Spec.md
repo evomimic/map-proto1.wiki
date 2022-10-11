@@ -42,30 +42,29 @@ The third challenge is addressed by offering a [git](https://en.wikipedia.org/wi
 In the initial design, branching is not supported. This restriction may be relaxed to allow branching and merging in later releases (e.g., by following something like the [semantic branching model](https://dev-cafe.github.io/branching-model/)).
 
 # CUD Operations
-This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by two factors:
-1. _**Version-on-Update principle**_. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below).
-2. _**`TypeDescriptor` as Conflict-free Replicated Datatype (CRDT).**_ Defining and managing TypeDescriptors as [CRDTs](https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type#References) allows concurrent, decentralized, independent updates to a Metaspace to achieve SEC without the need for a replica coordination function (like, Paxos, 2-Phase Commit, or Counter-Signing). This is made possible through careful design of the Metaspace data structures and associated CRUD operations.
+This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the need to support the _version-on-update principle_ and `TypeDescriptors` as _CRDTs_. 
 
+## TypeDescriptor Lifecycle
+Instead they must go through a lifecycle process:
 
+    **built** -> **committed** -> **pre-release **-> **released** -> **deprecated** -> **tombstoned** -> **deleted**
 
+TODO: add descriptions for each state and the triggers for each transition
 
 ## Object Identity
-Every `TypeDescriptor` is identified by the combination of `tid` and `version`. Within the version history of a `TypeDescriptor`, the `tid` remains the same.
-TODO: rename `uid` to avoid confusion with user id. Perhaps `tid`?
-TODO: because the assignment of semantic version happens after commit, it can't really be part of the identifier. Each commit of a TypeDescriptor should have a unique id (`uuid`?) -- `tid` and `version` are properties
+There are (at least) two ways that each version of a TypeDescriptor can be identified. 
+1. `uuid`. This identifier is assigned at the time the TypeDescriptor version is committed.
+1. `tid` + `version`. Where `tid` is a unique identifier that is assigned when the first version of a `TypeDescriptor` is created and `version` is the semantic version assigned to that `TypeDescriptor` version. Within the version history of a `TypeDescriptor`, the `tid` remains the same -- that's how you know they are all versions of the same `TypeDescriptor`. For reasons clarified below, the correct semantic version to assign to a version cannot, in general, be known at the time the `TypeDescriptor` is committed. Since TypeDescriptors are immutable they cannot be updated later when their correct semantic version is determined. This means that `version` cannot be a property of the `TypeDescriptor` itself. Instead, each `TypeDescriptor` has an associated `SemanticVersionTree` that associates semantic versions to stored `TypeDescriptor` versions (identified by their `uuid`).
 
 ## Builder Pattern
 The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creational/builder.html) is leveraged to allow the components of a `TypeDescriptor` to be incrementally added and modified during the creation process using a separate `TypeDescriptorBuilder` type. The `TypeDescriptorBuilder` can be thought of as a staging object that allows incremental definition of the various aspects of a `TypeDescriptor`. Once the `TypeDescriptorBuilder` has been updated to reflect the desired state, it can be used to create a new version of a `TypeDescriptor`. This approach enables creation flexibility while also allowing the attributes of `TypeDescriptor` to be specified as immutable to enforce the _version-on-update _principle. 
 
-## Semantic Versioning
+## Semantic Version Propagation
+As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`), a new version of that leaf descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
 
+## Semantic Version Determination
 
-### Semantic Version Propagation
-As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
-
-### Semantic Version Determination
-
-As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented.  
+As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, if any breaking changes have been made to an object or any of its descendants, we know the MAJOR release number needs to incremented (and the MINOR number reset to zero). If only non-breaking changes are made, only the MINOR version needs to be incremented. However, the PATCH number is essentially a monotonically increasing counter. Given the possibility that multiple independent updates (i.e., version creates) can be happening in parallel, we don't know in which order those updates may eventually be applied. In other words, the PATCH number cannot, in general, be determined until AFTER the TypeDescriptor version has reached an eventually consistent state. 
 
 
 ## Functions
@@ -74,17 +73,25 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 
 `clone ... from`  -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned.
 
-`derive ... from` -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` is considered to be a new version of the `TypeDescriptor` from which it was derived. It retains  the same `tid` as its predecessor. The builder determines the appropriate semantic version based on the set of changes tracked by that builder. 
+`derive ... from` -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` is considered to be a new version of the `TypeDescriptor` from which it was derived. It retains  the same `tid` as its predecessor. 
 
     NOTES: 
 
     * If derive...from is invoked on a TypeDescriptor that has a parent, derive_from is first invoked on its parent. This process continues transitively until a TypeDescriptor is reached that does not have a parent (see [Semantic Version Propagation](#semantic-version-propagation)).
 
-`commit` -- commits the changes staged in a TypeDescriptorBuilder (sub-)hierarchy. Commit can be applied at any level of the TypeBuilderHierarchy. It is during the commit process that semantic version numbers are derived based on the set of changes accumulated prior to the commit. For this reason, if commit is applied to a non-leaf TypeDescriptorBuilder, commits are applied bottoms-up.
+`commit` -- commits the changes staged in a TypeDescriptorBuilder (sub-)hierarchy. Commit can be applied at any level of the TypeBuilderHierarchy. If commit is applied to a non-leaf TypeDescriptorBuilder, commits are applied bottoms-up.
 
 `cancel` -- abandons the changes for a version. 
 
-`deprecate` -- a version of a TypeDescriptor can be marked as deprecated. This signals intent to no longer support this (and earlier) versions of the TypeDescriptor. A DeprecationPolicy specifies  
+### Deleting Type Descriptor Versions
+TypeDescriptor versions cannot be deleted directly. 
+
+Versions must first be deprecated, signaling the intent to no longer support this version. An associated DeprecationPolicy spells out the exact semantics. Typically, this would include:
+* a timeframe for when 
+
+To preserve CRDT semantics, this requires some additional data structures.
+* DeprecatedVersionList -- 
+`deprecate` -- This signals intent to no longer support this (and earlier) versions of the TypeDescriptor. The descriptor can still be accessed, so components that reference this descriptor will continue to work. A DeprecationPolicy specifies the minimum timeframe until the descriptor is _tombstoned_ (at which point, attempts to access the descriptor will fail). To preserve CRDT semantics, a separate monotonically growing list of deprecation tags is maintained for each descriptor. Thus, invoking deprecate 
 `tombstone`  
 `archive`  
 `delete`  
