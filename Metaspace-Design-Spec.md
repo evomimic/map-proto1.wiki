@@ -45,9 +45,29 @@ In the initial design, branching is not supported. This restriction may be relax
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the need to support the _version-on-update principle_ and `TypeDescriptors` as _CRDTs_. 
 
 ## TypeDescriptor Lifecycle
-Instead they must go through a lifecycle process:
 
-**built** -> **committed** -> **pre-release **-> **released** -> **deprecated** -> **tombstoned** -> **deleted**
+Each TypeDescriptor version goes through the following lifecycle process:
+
+_**new**_ -> **built** -> **committed** -> **pre-release** -> **released** -> **deprecated** -> **tombstoned** -> **deleted**
+
+_new_: TypeDescriptors are initially constructed using TypeDescriptorBuilders. So, technically, the _new_ state is never assigned to a TypeDescriptor itself.
+
+_built_: When a TypeDescriptor is created from its associated Builder, it acquires the _built_ state. 
+
+_committed_:
+
+_pre-release_:
+
+_released_:
+
+_deprecated_: This signals intent to no longer support this (and earlier) versions of the `TypeDescriptor`. The descriptor can still be accessed, so components that reference this descriptor will continue to work. A `DeprecationPolicy` specifies the minimum timeframe until the descriptor is _tombstoned_ (at which point, attempts to access the descriptor will fail). 
+
+_tombstoned_ 
+
+_deleted_
+
+_deprecated_ 
+
 
 TODO: add descriptions for each state and the triggers for each transition
 
@@ -91,7 +111,7 @@ Versions must first be deprecated, signaling the intent to no longer support thi
 
 To preserve CRDT semantics, this requires some additional data structures.
 * DeprecatedVersionList -- 
-`deprecate` -- This signals intent to no longer support this (and earlier) versions of the TypeDescriptor. The descriptor can still be accessed, so components that reference this descriptor will continue to work. A DeprecationPolicy specifies the minimum timeframe until the descriptor is _tombstoned_ (at which point, attempts to access the descriptor will fail). To preserve CRDT semantics, a separate monotonically growing list of deprecation tags is maintained for each descriptor. Thus, invoking deprecate 
+`deprecate` -- To preserve CRDT semantics, a separate monotonically growing list of deprecation tags is maintained for each descriptor. Thus, invoking deprecate 
 `tombstone`  
 `archive`  
 `delete`  
