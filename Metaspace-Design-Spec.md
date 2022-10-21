@@ -3,11 +3,12 @@
 The intent of this document is to specify the design of the **_Metaspace_** component of the MAP architecture to sufficient detail to drive implementation. 
 
 A Metaspace consists of:
+* a set of `branches` for managing evolution of `TypeDescriptors`
 * a set of `TypeDescriptors` of various kinds
 * an **_ontology_** for defining TypeDescriptors (i.e., a meta-ontology)
 * a set of _**agents**_, some of whom have a _stewardship role_ with respect to the Metaspace
 * a set of _**services**_ for managing and querying the TypeDescriptors in the Metaspace
-* a set of _**governance rules**_ that define the protocols, values and norms for managing the Metaspace
+* a set of _**governance rules**_ that define the protocols, values and norms for managing the Metaspace. Some of these rules may be parameterized by metaspace level `settings`.
 
 # Metaspace Governance
 
@@ -22,13 +23,22 @@ The intent of metaspace governance is to embody the protocols, values and norms 
 1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects against the disruptive effects of change.
 1. Ensuring the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical TypeDescriptors
 
+# Private and Shared Metaspaces
+
+MAP will support (eventually) private (to a person) and shared (across multiple people) metaspaces. This allows sets of changes to be tried out privately before committing them to the shared metaspace. This concept is similar to local and remote repositories in git. 
+Each metaspace has its own DHT and associated agents. Agents have one of the following roles:
+
+* steward -- can read existing versions, create new versions, and resolve conflicts between versions of TypeDescriptors
+* reader -- can only read, but not create or update, metaspace information
+
+
 
 
 # CUD Operations
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the adoption and enforcement of the **_version-on-update_** principle. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below). 
 
 ## Object Identity
-Every `TypeDescriptor` is identified by the combination of `uid` and `version`. Within the version history of a `TypeDescriptor`, the `uid` remains the same.
+Every `TypeDescriptor` is identified by an immutable type identifier (`tid`) that is assigned when the (first version) of the TypeDescriptor is created. Each version of a TypeDescriptor is identified an immutable version identifier (`version_id`). Additionally, each version of a TypeDescriptor can be tagged with a unique _semantic version number_. This tag is assigned as part of the synchronization process (described below). Within the version history of a `TypeDescriptor`, the `tid` remains the same.
 
 ## Builder Pattern
 The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creational/builder.html) is leveraged to allow the components of a `TypeDescriptor` to be incrementally added and modified during the creation process using a separate `TypeDescriptorBuilder` type. The `TypeDescriptorBuilder` can be thought of as a staging object that allows incremental definition of the various aspects of a `TypeDescriptor`. Once the `TypeDescriptorBuilder` has been updated to reflect the desired state, it can be used to create a new version of a `TypeDescriptor`. This approach enables creation flexibility while also allowing the attributes of `TypeDescriptor` to be specified as immutable to enforce the _version-on-update _principle. 
@@ -56,11 +66,11 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 
 ## Functions
 
-`create`  -- creates a new `TypeDescriptorBuilder` of a specified type. When committed, a new `uid` is generated for the new TypeDescriptor and its initial version number is assigned.
+`create`  -- creates a new `TypeDescriptorBuilder` of a specified type. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number is assigned.
 
-`clone ... from`  -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` will have its own `uid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned.
+`clone ... from`  -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned.
 
-`derive ... from` -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` is considered to be a new version of the `TypeDescriptor` from which it was derived. It retains  the same `uid` as its predecessor. The builder determines the appropriate semantic version based on the set of changes tracked by that builder. 
+`derive ... from` -- creates a new `TypeDescriptorBuilder` from an existing version of a `TypeDescriptor`. The TypeDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new `version_id`.  
 
     NOTES: 
 
