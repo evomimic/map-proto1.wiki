@@ -2,6 +2,28 @@
 
 The intent of this document is to specify the design of the **_Metaspace_** component of the MAP architecture to sufficient detail to drive implementation. 
 
+A Metaspace consists of:
+* a set of `TypeDescriptors` of various kinds
+* an **_ontology_** for defining TypeDescriptors (i.e., a meta-ontology)
+* a set of _**agents**_, some of whom have a _stewardship role_ with respect to the Metaspace
+* a set of _**services**_ for managing and querying the TypeDescriptors in the Metaspace
+* a set of _**governance rules**_ that define the protocols, values and norms for managing the Metaspace
+
+# Metaspace Governance
+
+Metaspaces provide the descriptions for the self-describing active holons that comprise the foundation of all MAP objects. `TypeDescriptors` contain the information _DAHN Visualizers_ require in order to present and allow interaction with MAP Holons and provide a common vocabulary for defining the _Information Access Agreements_ that form a part of service offers and agreements. It is useful to think of a metaspace as circumscribing an ecosystem of shared services and visualizers. Uncontrolled change to existing `TypeDescriptor` definitions could break existing visualizers and/or _Information Access Agreements_. Uncontrolled proliferation of `TypeDescriptors` could result in unnecessary proliferation of nearly identical TypeDescriptors that works against reuse of Visualizers or Agreement templates. For exampe, imagine if 28 different Book Holon Types were defined. Or, their were 17 different bookTitle properties provided for a Book Holon Type. 
+ 
+In effect, the set of `TypeDescriptors` can be thought of as a shared resource that benefits from stewardship. For this reason, the MAP treats metaspaces as a commons. A commons is:
+
+>"A social system for the long-term stewardship of resources that preserves shared values and community identity.” (excerpt from [Think Like a Commoner](https://www.thinklikeacommoner.com) by David Bollier.
+
+The intent of metaspace governance is to embody the protocols, values and norms that embody the social system. 
+1. Allow concurrent updates to the metaspace by multiple metaspace stewards.
+1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects against the disruptive effects of change.
+1. Ensuring the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical TypeDescriptors
+
+
+
 # CUD Operations
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the adoption and enforcement of the **_version-on-update_** principle. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below). 
 
@@ -53,16 +75,6 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 `archive`  
 `delete`  
  
-## Metaspace Governance
-
-`TypeDescriptors` contain the information DAHN Visualizers require in order to present and allow interaction with MAP Holons and provide a common vocabulary for defining the _Information Access Agreements_ that form a part of _Service Offers_ and _Agreements_. Thus, changing the definition of a `TypeDescriptor` could break existing visualizers and/or _Information Access Agreements_. This is the motivation for adopting the update-on-version principle and the pull model that allows visualizers and Service Offers to decide when they want to adopt a new version of a `TypeDescriptor`. Since existing definitions remain intact, updates to TypeDescriptors
-
-There are various ways of dealing with the fact than more than one person may want to edit a `TypeDescriptor` at the same time:
-1. Pessimistic Concurrency Control (locking)
-1. Checkout/Checkin (with or without merge resolution)
-1. Optimistic Concurrency Control
-1. Conflict-Free Replicated Data Types (CRDT's)
-
 
 
 ## Rules for Classifying Changes as Breaking, Non-Breaking, or Bug-Fix
