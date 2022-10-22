@@ -23,7 +23,7 @@ Metaspace governance embodies the protocols, values and norms of the social syst
 1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects components that depend on `TypeDescriptors` (e.g., _Information Access Agreements_ and _DAHN Visualizers_) against the disruptive effects of change.
 1. Ensure the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical `TypeDescriptors`)
 
-Updates to metaspaces (e.g., adding new `TypeDescriptors`, modifying existing `TypeDescriptors`) are considered to be relatively rare operations performed by a relatively small number of stewards. On the other hand, _**usage**_ of `TypeDescriptors` (by _Information Access Agreements_ and/or _DAHN Visualizers_) is considered to be widespread. 
+Updates to metaspaces (e.g., adding new `TypeDescriptors` or adding new versions of existing `TypeDescriptors`) are considered to be relatively rare operations performed by a relatively small number of stewards working collaboratively. On the other hand, _**usage**_ of `TypeDescriptors` (e.g., by _Information Access Agreements_ and/or _DAHN Visualizers_) is considered to be widespread. The cost of adopting a new version of a `TypeDescriptor` can be expensive, especially if the new version includes a **_breaking change_** (BR). Therefore, `TypeDescriptors` are assumed to go through a lifecycle process that includes reviewing proposed updates before releasing them.
 
 # Private and Shared Metaspaces
 
