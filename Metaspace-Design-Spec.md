@@ -23,6 +23,8 @@ Metaspace governance embodies the protocols, values and norms of the social syst
 1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects components that depend on `TypeDescriptors` (e.g., _Information Access Agreements_ and _DAHN Visualizers_) against the disruptive effects of change.
 1. Ensure the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical `TypeDescriptors`)
 
+Updates to metaspaces (e.g., adding new `TypeDescriptors`, modifying existing `TypeDescriptors`) are considered to be relatively rare operations performed by a relatively small number of stewards. On the other hand, _**usage**_ of `TypeDescriptors` (by _Information Access Agreements_ and/or _DAHN Visualizers_) is considered to be widespread. 
+
 # Private and Shared Metaspaces
 
 MAP will support (eventually) private (to a person) and shared (across multiple people) metaspaces. This allows sets of changes to be tried out privately before committing them to the shared metaspace. This concept is similar to local and remote repositories in git. 
