@@ -43,6 +43,12 @@ Every `TypeDescriptor` is identified by an immutable type identifier (`tid`) tha
 ## Builder Pattern
 The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creational/builder.html) is leveraged to allow the components of a `TypeDescriptor` to be incrementally added and modified during the creation process using a separate `TypeDescriptorBuilder` type. The `TypeDescriptorBuilder` can be thought of as a staging object that allows incremental definition of the various aspects of a `TypeDescriptor`. Once the `TypeDescriptorBuilder` has been updated to reflect the desired state, it can be used to create a new version of a `TypeDescriptor`. This approach enables creation flexibility while also allowing the attributes of `TypeDescriptor` to be specified as immutable to enforce the _version-on-update _principle. 
 
+The builder object also tracks the changes made to the object under construction and summarizes them into a _breaking_ (BR) or _non-breaking_ (NB) state variable (as described in the next section). At commit, this variable is used to determine the semantic version number to assign to the immutable built version.
+
+## Rules for Classifying Changes as Breaking, Non-Breaking, or Bug-Fix
+1. Adding a new `TypeDescriptor`
+Adding a `TypeDescriptor` to the `DeprecatedTypeDescriptor` list.
+
 ## Semantic Versioning
 The Metaspace adapts the [semantic versioning](https://semver.org) approach initially created to manage API evolution to support schema evolution (i.e., TypeDescriptor evolution). Per the _semver_ summary:
 
@@ -54,14 +60,18 @@ The Metaspace adapts the [semantic versioning](https://semver.org) approach init
 
 > Additional labels for pre-release and build metadata are available as extensions to the MAJOR.MINOR.PATCH format.
 
-Versions are chained in a linear linked list. In the initial design, branching is not supported. This restriction may be relaxed to allow branching and merging in later releases (e.g., by following something like the [semantic branching model](https://dev-cafe.github.io/branching-model/)).
+Each `TypeDescriptor` is assigned a _semantic version number_. Within each Metaspace branch, versions are chained in a linear linked list and each component of the semantic version number is incremented monotonically. Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
 
 ### Semantic Version Propagation
 As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
 
-### Semantic Version Determination
+### Conflict Resolution
 
-As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented.  
+As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented. Otherwise, the PATCH number is incremented.
+
+Initially, the MAP Metaspace will support a FIRST-COMMIT-WINS (FCW) policy. This means thaThe MAJOR+MINOR version numbers identify a Branch.  In the initial design, branching is not supported. This restriction may be relaxed to allow branching and merging in later releases (e.g., by following something like the [semantic branching model](https://dev-cafe.github.io/branching-model/)).  
+Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
+
 
 
 ## Functions
@@ -86,10 +96,6 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 `delete`  
  
 
-
-## Rules for Classifying Changes as Breaking, Non-Breaking, or Bug-Fix
-1. Adding a new `TypeDescriptor`
-Adding a `TypeDescriptor` to the `DeprecatedTypeDescriptor` list.
 
 
 
