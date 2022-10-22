@@ -18,10 +18,10 @@ In effect, the set of `TypeDescriptors` can be thought of as a shared resource t
 
 >"A social system for the long-term stewardship of resources that preserves shared values and community identity.” (excerpt from [Think Like a Commoner](https://www.thinklikeacommoner.com) by David Bollier.
 
-The intent of metaspace governance is to embody the protocols, values and norms that embody the social system. 
+Metaspace governance embodies the protocols, values and norms of the social system via a combination of careful design and both automated and manual governance actions. Specifically, it is intended to support the following goals:
 1. Allow concurrent updates to the metaspace by multiple metaspace stewards.
-1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects against the disruptive effects of change.
-1. Ensuring the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical TypeDescriptors
+1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects components that depend on `TypeDescriptors` (e.g., _Information Access Agreements_ and _DAHN Visualizers_) against the disruptive effects of change.
+1. Ensure the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical `TypeDescriptors`)
 
 # Private and Shared Metaspaces
 
@@ -50,7 +50,7 @@ The builder object also tracks the changes made to the object under construction
 Adding a `TypeDescriptor` to the `DeprecatedTypeDescriptor` list.
 
 ## Semantic Versioning
-The Metaspace adapts the [semantic versioning](https://semver.org) approach initially created to manage API evolution to support schema evolution (i.e., TypeDescriptor evolution). Per the _semver_ summary:
+The Metaspace adapts the [semantic versioning](https://semver.org) approach initially created to manage API evolution to support schema evolution (i.e., `TypeDescriptor` evolution). Per the _semver_ summary:
 
 > Given a version number MAJOR.MINOR.PATCH, increment the:
 
