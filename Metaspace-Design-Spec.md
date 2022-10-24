@@ -23,7 +23,7 @@ Metaspace governance embodies the protocols, values and norms of the social syst
 1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects components that depend on `TypeDescriptors` (e.g., _Information Access Agreements_ and _DAHN Visualizers_) against the disruptive effects of change.
 1. Ensure the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical `TypeDescriptors`)
 
-To address these goals, the design segregates _**updates**_ from _**releases**_. Only _released_ `TypeDescriptor` versions can be used by metaspace clients.
+To address these goals, the design segregates _**updates**_ from _**releases**_. Only _released_ `TypeDescriptor` versions can be used by metaspace clients. _**Semantic versioning**_ of `TypeDescriptors` allows _breaking changes_ (BR) to be distinguished from _non-breaking changes_ (NB). This helps clients of a TypeDescriptor decide when and how to adopt a new released version of a `TypeDescriptor`.
 
 Updates to metaspaces (e.g., adding new `TypeDescriptors` or adding new versions of existing `TypeDescriptors`) are considered to be relatively rare operations performed by a relatively small number of stewards working collaboratively. The design allows these updates to happen in parallel. This leads to the potential for two (or more) stewards to make updates to the same `TypeDescriptors`. There are different strategies for dealing with this possibility:
 1. Pessimistic Concurrency Control (e.g., via [2-Phase Commit](https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html) or [Paxos](https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html))
@@ -46,7 +46,7 @@ Each metaspace has its own DHT and associated agents. Agents have one of the fol
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the adoption and enforcement of the **_version-on-update_** principle. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below). 
 
 ## Object Identity
-Every `TypeDescriptor` is identified by an immutable type identifier (`tid`) that is assigned when the (first version) of the TypeDescriptor is created. Each version of a TypeDescriptor is identified an immutable version identifier (`version_id`). Additionally, each version of a TypeDescriptor can be tagged with a unique _semantic version number_. This tag is assigned as part of the synchronization process (described below). Within the version history of a `TypeDescriptor`, the `tid` remains the same.
+Every `TypeDescriptor` is identified by an immutable type identifier (`tid`) that is assigned when the (first version) of the TypeDescriptor is created. Each version of a `TypeDescriptor` is identified an immutable object identifier (`_id`). Additionally, each version of a `TypeDescriptor` can be tagged with a unique _semantic version number_. This tag is assigned as part of the synchronization process (described below). Within the version history of a `TypeDescriptor`, the `tid` remains the same.
 
 ## Builder Pattern
 The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creational/builder.html) is leveraged to allow the components of a `TypeDescriptor` to be incrementally added and modified during the creation process using a separate `TypeDescriptorBuilder` type. The `TypeDescriptorBuilder` can be thought of as a staging object that allows incremental definition of the various aspects of a `TypeDescriptor`. Once the `TypeDescriptorBuilder` has been updated to reflect the desired state, it can be used to create a new version of a `TypeDescriptor`. This approach enables creation flexibility while also allowing the attributes of `TypeDescriptor` to be specified as immutable to enforce the _version-on-update _principle. 
@@ -76,11 +76,6 @@ As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/
 ### Conflict Resolution
 
 As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented. Otherwise, the PATCH number is incremented.
-
-Initially, the MAP Metaspace will support a FIRST-COMMIT-WINS (FCW) policy. This means thaThe MAJOR+MINOR version numbers identify a Branch.  In the initial design, branching is not supported. This restriction may be relaxed to allow branching and merging in later releases (e.g., by following something like the [semantic branching model](https://dev-cafe.github.io/branching-model/)).  
-Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
-
-
 
 ## Functions
 
