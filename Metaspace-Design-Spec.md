@@ -10,6 +10,19 @@ A Metaspace consists of:
 * a set of _**services**_ for managing and querying the TypeDescriptors in the Metaspace
 * a set of _**governance rules**_ that define the protocols, values and norms for managing the Metaspace. Some of these rules may be parameterized by metaspace level `settings`.
 
+TODO: 
+1. Define `MetaspaceState` struct (containing `branches` and _policies_)
+1. Define `Metaspace` Trait with operations for adding (and merging?) branches and editing Metaspace policies
+1. Define `BranchState` struct (containing branch metadata and TypeDescriptors)
+1. Define 'Branch' Trait (supporting create of new TypeDescriptors, adding a versions of a TypeDescriptor, ...)
+1. Update `TypeDescriptorHeader` to set `_id` as the unique id for each specific version of a type and `tid` to refer to the shared type id.
+1. Update definition of 'HolonTypeDescriptor' so that all properties are defined in the single Composite. The `identifying_properties` attribute should just reference the subset of those properties that are considered identifying. Note the definition of ALL properties (whether identifying or not) are specified in the `properties` attribute.
+1. Add struct definitions for the SemanticVersion link
+1. Add struct definitions for the Conflict link
+1. Add strcut definitions for the Predecessor link 
+
+
+
 # Metaspace Governance
 
 Metaspaces provide the descriptions for the self-describing active holons that comprise the foundation of all MAP objects. It is useful to think of a metaspace as circumscribing an ecosystem of shared services and visualizers. `TypeDescriptors` contain the information _DAHN Visualizers_ require in order to present and allow interaction with MAP Holons and provide a common vocabulary for defining the _Information Access Agreements_ that form a part of service offers and agreements.  Uncontrolled change to existing `TypeDescriptor` definitions could break existing visualizers and/or _Information Access Agreements_. Uncontrolled proliferation of `TypeDescriptors` could result in unnecessary proliferation of nearly identical TypeDescriptors that works against reuse of Visualizers or Agreement templates. For exampe, imagine if 28 different Book Holon Types were defined. Or, their were 17 different bookTitle properties provided for a Book Holon Type. In effect, proliferation of nearly identical TypeDescriptors tends to fragment the MAP community into different siloes.
@@ -53,6 +66,10 @@ The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creati
 
 The builder object also tracks the changes made to the object under construction and summarizes them into a _breaking_ (BR) or _non-breaking_ (NB) state variable (as described in the next section). At commit, this variable is used to determine the semantic version number to assign to the immutable built version.
 
+TODO:
+1. Define Builder structs for each of the base TypeDescriptor types defined in the ontology
+1. Define TypeBuilder trait with 
+
 ## Rules for Classifying Changes as Breaking, Non-Breaking, or Bug-Fix
 1. Adding a new `TypeDescriptor`
 Adding a `TypeDescriptor` to the `DeprecatedTypeDescriptor` list.
@@ -70,26 +87,32 @@ The Metaspace adapts the [semantic versioning](https://semver.org) approach init
 
 Each `TypeDescriptor` is assigned a _semantic version number_. Within each Metaspace branch, versions are chained in a linear linked list and each component of the semantic version number is incremented monotonically. Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
 
-### Semantic Version Propagation
-As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
+### Build Top Down
+As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. Updates are applied from the root down (HolonTypeDescriptor) down. 
+To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
 
 ### Conflict Resolution
 
 As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented. Otherwise, the PATCH number is incremented.
 
-## Functions
+## Functions provided by `DescriptorBuilder` trait.
 
-`create`  -- creates a new `TypeDescriptorBuilder` of a specified type. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number is assigned.
+`create(metaspace_id, branch_id, type): TypeDescriptorBuilder`  -- creates a new `TypeDescriptorBuilder` of a specified type, on the specified branch within the specified metaspace. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number is assigned.
 
-`clone ... from`  -- creates a new `TypeDescriptorBuilder` from an existing `TypeDescriptor`. The new `TypeDescriptor` created as a result of committing this `TypeDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned.
+`clone(metaspace_id, branch_id, descriptor)`  -- creates a new `TypeDescriptorBuilder` specified branch within the specified metaspace from an existing version of `descriptor`. The new `TypeDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned. Note that cloning does a deep copy.
 
-`derive ... from` -- creates a new `TypeDescriptorBuilder` from an existing version of a `TypeDescriptor`. The TypeDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new `version_id`.  
+`derive(metaspace_id, branch_id, descriptor) ...creates a new `TypeDescriptorBuilder` on the specified branch within the specified metaspace from an existing `TypeDescriptor`. The TypeDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new semantic version. Note that derive does not create Builders for its children. So, for example, a upon derive or a HolonTypeDescriptor version, the HolonTypeBuilder will still reference the child `properties` CompositeTypeDescriptor and `identifing_properties` list. 
 
-    NOTES: 
+## Functions provided by HolonDescriptorBuilder trait
+`addProperty` -- adds a new property to the properties list for a HolonDescriptorBuilder -- first deriving the properties composite if this is the first property being added to this HolonDescriptorBuilder
+`removeProperty` -- marks a property as removed
+`makeIdentifying` -- adds an existing property to the list of identfying_properties -- returns Some/Error enum.
+`makeNotIdentifying` -- removes a property from the list of identifying properties  -- returns Some/Error enum.
 
-    * If derive...from is invoked on a TypeDescriptor that has a parent, derive_from is first invoked on its parent. This process continues transitively until a TypeDescriptor is reached that does not have a parent (see [Semantic Version Propagation](#semantic-version-propagation)).
+TODO:
+1. Add trait functions for relationships
 
-`commit` -- commits the changes staged in a TypeDescriptorBuilder (sub-)hierarchy. `Commit` can be invoked at any level of the TypeBuilderHierarchy. It is during the commit process that semantic version numbers are derived based on the set of changes accumulated prior to the commit. For this reason, if commit is applied to a non-leaf TypeDescriptorBuilder, commits are applied bottoms-up.
+`build` -- commits the changes staged in a TypeDescriptorBuilder (sub-)hierarchy. `build` should be invoked at he root level of the TypeBuilderHierarchy. It is during the build process that semantic version numbers are derived based on the set of changes accumulated prior to the build. For this reason, builds are applied bottoms-up.
 
 `cancel` -- abandons the changes for a version. 
 
