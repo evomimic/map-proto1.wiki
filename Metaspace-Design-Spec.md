@@ -101,7 +101,20 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 
 `clone(metaspace_id, branch_id, descriptor)`  -- creates a new `TypeDescriptorBuilder` specified branch within the specified metaspace from an existing version of `descriptor`. The new `TypeDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned. Note that cloning does a deep copy.
 
-`derive(metaspace_id, branch_id, descriptor) ...creates a new `TypeDescriptorBuilder` on the specified branch within the specified metaspace from an existing `TypeDescriptor`. The TypeDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new semantic version. Note that derive does not create Builders for its children. So, for example, a upon derive or a HolonTypeDescriptor version, the HolonTypeBuilder will still reference the child `properties` CompositeTypeDescriptor and `identifing_properties` list. 
+`derive(metaspace_id, branch_id, descriptor) ...creates a new `TypeDescriptorBuilder` on the specified branch within the specified metaspace from an existing `TypeDescriptor`. The TypeDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new semantic version. Note that derive does not create Builders for its children. So, for example, a upon derive or a HolonTypeDescriptor version, the HolonTypeBuilder will still reference the child `properties` CompositeTypeDescriptor and `identifing_properties` list.
+
+`build` -- applies the changes staged in a `TypeDescriptorBuilder` (sub-)hierarchy. `build` should be invoked at he root level of the TypeBuilder Hierarchy. It is during the build process that semantic version numbers are derived based on the set of changes accumulated prior to the build. For this reason, builds are applied bottoms-up.
+
+`cancel` -- abandons the changes for a version. 
+
+`deprecate` -- a version of a TypeDescriptor can be marked as deprecated. This signals intent to no longer support this (and earlier) versions of the TypeDescriptor. A DeprecationPolicy  
+
+`deactivate`  
+
+`archive`  
+
+`delete`  
+  
 
 ## Functions provided by HolonDescriptorBuilder trait
 `addProperty` -- adds a new property to the properties list for a HolonDescriptorBuilder -- first deriving the properties composite if this is the first property being added to this HolonDescriptorBuilder
@@ -112,15 +125,7 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 TODO:
 1. Add trait functions for relationships
 
-`build` -- commits the changes staged in a TypeDescriptorBuilder (sub-)hierarchy. `build` should be invoked at he root level of the TypeBuilderHierarchy. It is during the build process that semantic version numbers are derived based on the set of changes accumulated prior to the build. For this reason, builds are applied bottoms-up.
 
-`cancel` -- abandons the changes for a version. 
-
-`deprecate` -- a version of a TypeDescriptor can be marked as deprecated. This signals intent to no longer support this (and earlier) versions of the TypeDescriptor. A DeprecationPolicy  
-`deactivate`  
-`archive`  
-`delete`  
- 
 
 
 
