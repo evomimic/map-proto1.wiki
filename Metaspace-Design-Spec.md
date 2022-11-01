@@ -13,8 +13,8 @@ A Metaspace consists of:
 TODO: 
 1. Define `MetaspaceState` struct (containing `branches` and _policies_)
 1. Define `Metaspace` Trait with operations for adding (and merging?) branches and editing Metaspace policies
-1. Define `BranchState` struct (containing branch metadata and TypeDescriptors)
-1. Define 'Branch' Trait (supporting create of new TypeDescriptors, adding a versions of a TypeDescriptor, ...)
+1. Define `BranchState` struct (containing branch metadata and `TypeDescriptors`)
+1. Define 'Branch' Trait (supporting create of new `TypeDescriptors`, adding a versions of a `TypeDescriptor`, ...)
 1. Update `TypeDescriptorHeader` to set `_id` as the unique id for each specific version of a type and `tid` to refer to the shared type id.
 1. Update definition of 'HolonTypeDescriptor' so that all properties are defined in the single Composite. The `identifying_properties` attribute should just reference the subset of those properties that are considered identifying. Note the definition of ALL properties (whether identifying or not) are specified in the `properties` attribute.
 1. Add struct definitions for the SemanticVersion link
@@ -36,7 +36,7 @@ Metaspace governance embodies the protocols, values and norms of the social syst
 1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects components that depend on `TypeDescriptors` (e.g., _Information Access Agreements_ and _DAHN Visualizers_) against the disruptive effects of change.
 1. Ensure the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical `TypeDescriptors`)
 
-To address these goals, the design segregates _**updates**_ from _**releases**_. Only _released_ `TypeDescriptor` versions can be used by metaspace clients. _**Semantic versioning**_ of `TypeDescriptors` allows _breaking changes_ (BR) to be distinguished from _non-breaking changes_ (NB). This helps clients of a TypeDescriptor decide when and how to adopt a new released version of a `TypeDescriptor`.
+To address these goals, the design segregates _**updates**_ from _**releases**_. Only _released_ `TypeDescriptor` versions can be used by metaspace clients. _**Semantic versioning**_ of `TypeDescriptors` allows _breaking changes_ (BR) to be distinguished from _non-breaking changes_ (NB). This helps clients of a `TypeDescriptor` decide when and how to adopt a new released version of a `TypeDescriptor`.
 
 Updates to metaspaces (e.g., adding new `TypeDescriptors` or adding new versions of existing `TypeDescriptors`) are considered to be relatively rare operations performed by a relatively small number of stewards working collaboratively. The design allows these updates to happen in parallel. This leads to the potential for two (or more) stewards to make updates to the same `TypeDescriptors`. There are different strategies for dealing with this possibility:
 1. Pessimistic Concurrency Control (e.g., via [2-Phase Commit](https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html) or [Paxos](https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html))
@@ -52,7 +52,7 @@ On the other hand, _**usage**_ of `TypeDescriptors` (e.g., by _Information Acces
 MAP will support (eventually) private (to a person) and shared (across multiple people) metaspaces. This allows sets of changes to be tried out privately before committing them to the shared metaspace. This concept is similar to local and remote repositories in git. 
 Each metaspace has its own DHT and associated agents. Agents have one of the following roles:
 
-* steward -- can read existing versions, create new versions, and resolve conflicts between versions of TypeDescriptors
+* steward -- can read existing versions, create new versions, and resolve conflicts between versions of `TypeDescriptors`
 * reader -- can only read, but not create or update, metaspace information
 
 # CUD Operations
