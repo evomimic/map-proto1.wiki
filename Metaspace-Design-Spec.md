@@ -48,7 +48,7 @@ On the other hand, _**usage**_ of `TypeDescriptors` (e.g., by _Information Acces
 
 # Private and Shared Metaspaces
 
-MAP will support (eventually) private (to a person) and shared (across multiple people) metaspaces. This allows sets of changes to be tried out privately before committing them to the shared metaspace. This concept is similar to local and remote repositories in git. 
+MAP will support (eventually) _private_ (to a person) and _shared_ (across multiple people) metaspaces. This allows sets of changes to be tried out privately before committing them to the shared metaspace. This concept is similar to local and remote repositories in git. 
 Each metaspace has its own DHT and associated agents. Agents have one of the following roles:
 
 * steward -- can read existing versions, create new versions, and resolve conflicts between versions of `TypeDescriptors`
@@ -63,15 +63,24 @@ Every `TypeDescriptor` is identified by an immutable type identifier (`tid`) tha
 ## Builder Pattern
 The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creational/builder.html) is leveraged to allow the components of a `TypeDescriptor` to be incrementally added and modified during the creation process using a separate `TypeDescriptorBuilder` type. The `TypeDescriptorBuilder` can be thought of as a staging object that allows incremental definition of the various aspects of a `TypeDescriptor`. Once the `TypeDescriptorBuilder` has been updated to reflect the desired state, it can be used to create a new version of a `TypeDescriptor`. This approach enables creation flexibility while also allowing the attributes of `TypeDescriptor` to be specified as immutable to enforce the _version-on-update _principle. 
 
-The builder object also tracks the changes made to the object under construction and summarizes them into a _breaking_ (BR) or _non-breaking_ (NB) state variable (as described in the next section). At commit, this variable is used to determine the semantic version number to assign to the immutable built version.
+The builder object also tracks the changes made to the object under construction and summarizes them into a _breaking_ _warning_ or _non-breaking_ state variable (as described in the next section). At commit, this variable is used to determine the semantic version number to assign to the immutable built version.
 
 TODO:
 1. Define Builder structs for each of the base TypeDescriptor types defined in the ontology
 1. Define TypeBuilder trait with 
 
-## Rules for Classifying Changes as Breaking, Non-Breaking, or Bug-Fix
+## Rules for Classifying Changes as _Breaking_, _Warning_, or _NonBreaking_
+### Breaking Changes
+1. Deleting a `TypeDescriptor` (i.e., adding a `TypeDescriptor` to the `DeletedTypeDescriptor` list)  (NOTE: `Released` `TypeDescriptors` must be first be `Deprecated` before they may be `Deleted`)
+1. Strengthening a Property constraint (e.g., decreasing max_length or max_items) because this my cause existing data to become invalid.
+### Warning Changes
+1. Weakening a Property constraint (e.g., increasing max_length or max_items). Such changes shouldn't break existing data, but they may change assumptions on which existing code is based. For example, a Visualizer may make assumptions about the maximum length of a property value in the overall layout of a node. If that maximum length is increased, this doesn't change the length of any existing data. But it allows new values to be assigned to that property that violate the Visualizer's assumption about length.
+Non### -Breaking Changes
 1. Adding a new `TypeDescriptor`
-Adding a `TypeDescriptor` to the `DeprecatedTypeDescriptor` list.
+1. Adding a `TypeDescriptor` to the `DeprecatedTypeDescriptor` list.
+1. Adding a new Property to a TypeDescriptor
+
+
 
 ## Semantic Versioning
 The Metaspace adapts the [semantic versioning](https://semver.org) approach initially created to manage API evolution to support schema evolution (i.e., `TypeDescriptor` evolution). Per the _semver_ summary:
