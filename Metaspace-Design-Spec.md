@@ -71,8 +71,10 @@ TODO:
 
 ## Rules for Classifying Changes as _Breaking_, _Warning_, or _NonBreaking_
 ### Breaking Changes
-1. Deleting a `TypeDescriptor` (i.e., adding a `TypeDescriptor` to the `DeletedTypeDescriptor` list)  (NOTE: `Released` `TypeDescriptors` must be first be `Deprecated` before they may be `Deleted`)
-1. Strengthening a Property constraint (e.g., decreasing max_length or max_items) because this my cause existing data to become invalid.
+* Deleting a `TypeDescriptor` (i.e., adding a `TypeDescriptor` to the `DeletedTypeDescriptor` list)  (NOTE: `Released` `TypeDescriptors` must be first be `Deprecated` before they may be `Deleted`)
+* Adding a property to `identifying_properties`
+* Removing a property from `identifying_properties`
+* Strengthening a Property constraint (e.g., decreasing max_length or max_items) because this my cause existing data to become invalid.
 ### Warning Changes
 1. Weakening a Property constraint (e.g., increasing max_length or max_items). Such changes shouldn't break existing data, but they may change assumptions on which existing code is based. For example, a Visualizer may make assumptions about the maximum length of a property value in the overall layout of a node. If that maximum length is increased, this doesn't change the length of any existing data. But it allows new values to be assigned to that property that violate the Visualizer's assumption about length.
 Non### -Breaking Changes
