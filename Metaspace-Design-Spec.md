@@ -4,10 +4,9 @@ The intent of this document is to specify the design of the **_Metaspace_** comp
 
 A Metaspace consists of:
 * a set of `branches` for managing evolution of `TypeDescriptors`
-* a set of `TypeDescriptors` of various kinds
-* an **_ontology_** for defining TypeDescriptors (i.e., a meta-ontology)
+* an **_ontology_** for defining `TypeDescriptors` (i.e., a meta-ontology)
 * a set of _**agents**_, some of whom have a _stewardship role_ with respect to the Metaspace
-* a set of _**services**_ for managing and querying the TypeDescriptors in the Metaspace
+* a set of _**services**_ for managing and querying the `TypeDescriptors` in the Metaspace
 * a set of _**governance rules**_ that define the protocols, values and norms for managing the Metaspace. Some of these rules may be parameterized by metaspace level `settings`.
 
 TODO: 
