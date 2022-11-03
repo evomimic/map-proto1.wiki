@@ -126,8 +126,11 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 
 ## Functions provided by HolonDescriptorBuilder trait
 `addProperty` -- adds a new property to the properties list for a HolonDescriptorBuilder -- first deriving the properties composite if this is the first property being added to this HolonDescriptorBuilder
+
 `removeProperty` -- marks a property as removed
+
 `makeIdentifying` -- adds an existing property to the list of identfying_properties -- returns Some/Error enum.
+
 `makeNotIdentifying` -- removes a property from the list of identifying properties  -- returns Some/Error enum.
 
 TODO:
