@@ -76,11 +76,11 @@ TODO:
 * Removing a property from `identifying_properties`
 * Strengthening a Property constraint (e.g., decreasing max_length or max_items) because this my cause existing data to become invalid.
 ### Warning Changes
-1. Weakening a Property constraint (e.g., increasing max_length or max_items). Such changes shouldn't break existing data, but they may change assumptions on which existing code is based. For example, a Visualizer may make assumptions about the maximum length of a property value in the overall layout of a node. If that maximum length is increased, this doesn't change the length of any existing data. But it allows new values to be assigned to that property that violate the Visualizer's assumption about length.
-Non### -Breaking Changes
-1. Adding a new `TypeDescriptor`
-1. Adding a `TypeDescriptor` to the `DeprecatedTypeDescriptor` list.
-1. Adding a new Property to a TypeDescriptor
+* Weakening a Property constraint (e.g., increasing max_length or max_items). Such changes shouldn't break existing data, but they may change assumptions on which existing code is based. For example, a Visualizer may make assumptions about the maximum length of a property value in the overall layout of a node. If that maximum length is increased, this doesn't change the length of any existing data. But it allows new values to be assigned to that property that violate the Visualizer's assumption about length.
+### Non-Breaking Changes
+* Adding a new `TypeDescriptor`
+* Adding a `TypeDescriptor` to the `DeprecatedTypeDescriptor` list.
+* Adding a new Property to a TypeDescriptor
 
 
 
