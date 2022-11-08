@@ -20,6 +20,9 @@ TODO:
 1. Add struct definitions for the Conflict link
 1. Add strcut definitions for the Predecessor link 
 
+# Prototype Architecture
+<img width="612" alt="image" src="https://user-images.githubusercontent.com/17620758/200671505-9c94e13c-e515-4b48-8f3b-ccd9432e2b15.png">
+
 
 
 # Metaspace Governance
