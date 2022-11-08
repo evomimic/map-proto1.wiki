@@ -5,6 +5,7 @@
 **Preconditions:**
 
 * Human Agent is viewing the MAP Home Page.
+* A holon has been selected for viewing
 
 **Post-conditions:**
 
