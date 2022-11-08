@@ -23,7 +23,18 @@ TODO:
 # Prototype Architecture
 <img width="612" alt="image" src="https://user-images.githubusercontent.com/17620758/200671505-9c94e13c-e515-4b48-8f3b-ccd9432e2b15.png">
 
+The MAP Prototype is based on a three-tiered architecture:
+* The **Presentation Tier** is responsible for presenting and directly interacting with human agents. It is implemented in Typescript.
+* The **Mid-Tier** is responsible for managing use case flows, providing requested information to the _Presentation Tier_, staging of updates, controlling command execution (including maintaining the undo/redo stacks), and submitting requests to the _Persistence Tier_ to create, retrieve, and update persistent data. It is implemented in Rust and provides a WASM API to the _Presentation Tier_. It depends on the _Persistence API_ provided by the _Persistence Tier_.
+* The **Persistence Tier** is responsible for permanently storing information within a holochain DHT. It is implemented in Rust and offers a _Persistence API_ to the _Mid-Tier_.
 
+## Presentation Tier Design
+
+## Mid-Tier Design
+The Mid-Tier will leverage the Command Pattern (see [Command Pattern Wiki](https://en.wikipedia.org/wiki/Command_pattern) or [Implementing Undo/Redo with the Command Pattern video](https://m.youtube.com/watch?v=FM71_a3txTo) to support undo/redo operations. This means that each offered agent action will be implemented with its own Command object. These Command objects will implement the `UndoableCommand` Trait. This trait defines: `execute`, `undo` and `redo` functions. Additionally, an `ActionsController` is responsible for executing commands, maintaining the undo and redo stacks, and orchestrating undo and redo operations. 
+
+## Persistence Tier Design
+<TBD>
 
 # Metaspace Governance
 
