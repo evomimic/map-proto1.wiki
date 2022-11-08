@@ -1,4 +1,4 @@
-**Description:** This use case enables a Human Agent to select a desired Holon Type from the list of defined Holon Types within a MAP meta-space. Optionally, they can create a new Holon Type. 
+**Description:** This use case enables a Human Agent to select and view a desired Holon Type from the list of defined Holon Types within a MAP meta-space. Optionally, they can create a new Holon Type. 
 
 **Actor:** Human Agent
 
@@ -20,10 +20,8 @@
 * **Clone** -- offers the option to clone this Holon Type start working on the first version of a new Holon Type
 * **Close** -- offers the option to stop viewing the selected Holon Type
 1. The agent selects one of the available options.
-1. If the agent selects _Edit_, include UC: Edit Holon Type for the selected Holon Type.
-1. If the agent selects _Clone_, that stage a new Holon Type by doing a deep copy of the selected Holon Type and then 
-1. If the agent selects
-1. If the agent selects
+1. If the agent selects _Edit_, include [UC: Edit Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Holon-Type) for the selected Holon Type.
+1. If the agent selects _Clone_, that stage a new Holon Type by doing a deep copy of the selected Holon Type and then include [UC: Edit Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Holon-Type) for the newly staged Holon Type. 
 1. If the agent selects Close, both the Canvas Viewing Area and the Select a Holon drop list is cleared and this use case ends.
 
 ## Alternate Flows
