@@ -17,7 +17,7 @@
 ## Wireframes
 MAP Home Page:
 
-![](https://github.com/evomimic/map-proto1/blob/386c9fc4cd7425750cd8eee296ad75a317aba82f/images/MAPHomePage.png)
+![](https://github.com/evomimic/map-proto1/blob/6bcaccee4c967710865de9d501de96e3def3c873/images/MAPProto1HomePage.png)
 
 ## Issues
 
