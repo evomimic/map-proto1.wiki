@@ -4,14 +4,14 @@
 
 **Preconditions:**
 
-* Human Agent has selected Create New Type from the MAP Home Page.
+* Human Agent has selected _Define New Type_ from the MAP Home Page.
 
 **Post-conditions:**
 
 **Assumptions:**
 
 ## Main Flow
-1. This use case starts when a Human Agent selects _Create New Type_ from the MAP Home Page.
+1. This use case starts when a Human Agent selects _Define New Type_ from the MAP Home Page.
 2. The system responds by presenting a Holon Type Node Visualizer that displays the various (meta-)properties of MAP Holon Type Descriptors. It also provides the capability for the Human Agent to create one or more Property Types for this new Holon Type. 
 3. The agent supplies values for the specified meta-properties and selects Add Property.
 4. The system presents an Add Property dialog that prompts the agent to select a Property Type for the new property. (For the initial prototype slice the only property type available is <string>.)
