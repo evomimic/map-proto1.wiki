@@ -22,9 +22,11 @@ MAP Home Page:
 ## Issues
 * [Issue #4: Code & Test UC: View MAP Home Page](https://github.com/evomimic/map-proto1/issues/4)
 
-* [Issue #7: Code and Test GetAllHolonTypes WASM API](https://github.com/evomimic/map-proto1/issues/7)
+* [Issue #7: Code and Test GetAllHolonTypes WASM API](https://github.com/evomimic/map-proto1/issues/7) -- this story delivers the WASM API that can be invoked to retrieve the list of HolonTypes.
 
 
 # Implementation Notes
+
+* See [images folder](https://github.com/evomimic/map-proto1/tree/main/images) for **MAP Icon** and **DAHN Icon** images.
 
 
