@@ -31,7 +31,7 @@ The MAP Prototype is based on a three-tiered architecture:
 ## Presentation Tier Design
 
 ## Mid-Tier Design
-The Mid-Tier will leverage the Command Pattern (see [Command Pattern Wiki](https://en.wikipedia.org/wiki/Command_pattern) or [Implementing Undo/Redo with the Command Pattern video](https://m.youtube.com/watch?v=FM71_a3txTo) to support undo/redo operations. This means that each offered agent action will be implemented with its own Command object. These Command objects will implement the `UndoableCommand` Trait. This trait defines: `execute`, `undo` and `redo` functions. Additionally, an `ActionsController` is responsible for executing commands, maintaining the undo and redo stacks, and orchestrating undo and redo operations. 
+The Mid-Tier will leverage the Command Pattern to support undo/redo operations (see [Command Pattern Wiki](https://en.wikipedia.org/wiki/Command_pattern) or [Implementing Undo/Redo with the Command Pattern video](https://m.youtube.com/watch?v=FM71_a3txTo)). This means that each offered agent action will be implemented with its own **Command object**. These Command objects will implement the `UndoableCommand` Trait. This trait defines: `execute`, `undo` and `redo` functions. Additionally, an `ActionsController` is responsible for executing commands, maintaining the undo and redo stacks, and orchestrating undo and redo operations. 
 
 ## Persistence Tier Design
 <TBD>
