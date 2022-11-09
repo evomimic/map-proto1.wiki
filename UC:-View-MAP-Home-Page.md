@@ -20,9 +20,9 @@ MAP Home Page:
 ![](https://github.com/evomimic/map-proto1/blob/6bcaccee4c967710865de9d501de96e3def3c873/images/MAPProto1HomePage.png)
 
 ## Issues
-* [View MAP Home Page](https://github.com/evomimic/map-proto1/issues/4)
+* [Issue #4: Code & Test UC: View MAP Home Page](https://github.com/evomimic/map-proto1/issues/4)
 
-* [Code and Test GetAllHolonTypes WASM API](https://github.com/evomimic/map-proto1/issues/7)
+* [Issue #7: Code and Test GetAllHolonTypes WASM API](https://github.com/evomimic/map-proto1/issues/7)
 
 
 # Implementation Notes
