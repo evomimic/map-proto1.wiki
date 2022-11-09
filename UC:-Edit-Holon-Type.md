@@ -47,8 +47,8 @@ This flow is followed when the _Steward_ selects _Remove Property_ for an existi
 
 ## Wireframes
 
-### Holon Type Node Visualizer
-
-<TBD>
+### Holon Type Descriptor Node Visualizer
+Initial Holon Type Descriptor Node Visualizer -- no support for steward-defined properties:
+![](https://github.com/evomimic/map-proto1/blob/135004df6dc431009f9256cbd76485890f36c331/images/HolonTypeDescriptorNodeVisualizer-simple.png)
 
 ## Issues
