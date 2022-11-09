@@ -1,3 +1,6 @@
+# **THIS USE CASE HAS BEEN REPLACED BY [UC: Edit Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Holon-Type)**
+
+
 **Description:** This use case enables a Metaspace Steward to create a new Holon Type, specifying its meta-data and defining its various _properties_. In the future, the steward will also be able to add _relationships_ this holon type can participate in and _actions_ this Holon Type offers.
 
 **Actor:** Metaspace Steward
