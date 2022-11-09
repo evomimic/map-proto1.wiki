@@ -12,9 +12,9 @@
 
 ## Main Flow
 1. This use case starts when a Human Agent selects _Select a Type_ from the MAP Home Page.
-1. The system responds by presenting a drop menu that includes the option to _DEFINE A NEW HOLON TYPE_ as well as a list of the names of existing holon types.
+1. The system responds by presenting a drop menu that includes a list of the names of existing Holon Types as well as the option to _DEFINE A NEW HOLON TYPE_. 
 1. The agent selects their desired option.
-1. If the agent selected _DEFINE A NEW HOLON TYPE_, include [UC: Define Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Define-Holon-Type). Otherwise, the system responds by displaying the selected holon type within the _Canvas Viewing Area_ of the MAP Home Page. The following options are presented:
+1. If the agent selected _DEFINE A NEW HOLON TYPE_, the system stages a new Holon Type for editing and then includes [UC: Edit Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Holon-Type).  Otherwise, the system responds by displaying the selected holon type within the _Canvas Viewing Area_ of the MAP Home Page. The following options are presented:
      * The **Select a Holon** menu is displayed in the _Canvas Tool Bar_ and populated with the list of holons of the selected Holon Type. The options to _Select a Holon_ or _Create New Holon_ are enabled.
      * **Edit** -- offers the option to edit this Holon Type (i.e., begin working on a new version of this Holon Type).
      * **Clone** -- offers the option to clone this Holon Type start working on the first version of a new Holon Type
