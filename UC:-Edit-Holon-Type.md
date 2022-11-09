@@ -52,3 +52,6 @@ Initial Holon Type Descriptor Node Visualizer -- no support for steward-defined 
 ![](https://github.com/evomimic/map-proto1/blob/135004df6dc431009f9256cbd76485890f36c331/images/HolonTypeDescriptorNodeVisualizer-simple.png)
 
 ## Issues
+
+* [Issue #8: Code & Test Use Case: Edit Holon Type - w/o steward-defined properties](https://github.com/evomimic/map-proto1/issues/8)https://github.com/evomimic/map-proto1/issues/8 
+
