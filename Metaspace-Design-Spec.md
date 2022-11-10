@@ -55,6 +55,7 @@ TODO:
 # Prototype Architecture
 <img width="612" alt="image" src="https://user-images.githubusercontent.com/17620758/200671505-9c94e13c-e515-4b48-8f3b-ccd9432e2b15.png">
 
+
 The MAP Prototype is based on a three-tiered architecture:
 * The **Presentation Tier** is responsible for presenting and directly interacting with human agents. It is implemented in Typescript.
 * The **Mid-Tier** is responsible for managing use case flows, providing requested information to the _Presentation Tier_, staging of updates, controlling command execution (including maintaining the undo/redo stacks), and submitting requests to the _Persistence Tier_ to create, retrieve, and update persistent data. It is implemented in Rust and provides a WASM API to the _Presentation Tier_. It depends on the _Persistence API_ provided by the _Persistence Tier_.
@@ -67,7 +68,7 @@ Design considerations and patterns for each tier are described in the following 
 Ultimately, the MAP Presentation Tier will be delivered via [DAHN](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/dahn-human-experience-of-the-map). But DAHN depends upon robust Metaspace and HolonSpace capabilities. For now, we need to bootstrap some elements that will eventually be replaced by DAHN. 
 
 Nevertheless, the prototype offers the opportunity to begin to flesh out some DAHN elements:
-* _**DAHN Visualizers**_ -- DAHN specifies six types of _visualizers_: _Canvas_, _Action_, _Node_, _Property_, _Graph_ and _Collection_. 
+* _**DAHN Visualizers**_ -- DAHN specifies six types of _visualizers_: _Canvas_, _Action_, _Node_, _Property_, _Graph_ and _Collection_. The wireframes for the Prototype suggest that the first four of these six types of visualizers will be needed. Therefore, initial (basic) implementations of_Canvas_, _Action_, _Node_ and _Property_ visualizers should be developed in the prototype. 
 
 ## Presentation Tier Design Tradeoffs
 
