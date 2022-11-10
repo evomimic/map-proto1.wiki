@@ -9,33 +9,6 @@ A Metaspace consists of:
 * a set of _**services**_ for managing and querying the `TypeDescriptors` in the Metaspace
 * a set of _**governance rules**_ that define the protocols, values and norms for managing the Metaspace. Some of these rules may be parameterized by metaspace level `settings`.
 
-TODO: 
-1. Define `MetaspaceState` struct (containing `branches` and _policies_)
-1. Define `Metaspace` Trait with operations for adding (and merging?) branches and editing Metaspace policies
-1. Define `BranchState` struct (containing branch metadata and `TypeDescriptors`)
-1. Define 'Branch' Trait (supporting create of new `TypeDescriptors`, adding a versions of a `TypeDescriptor`, ...)
-1. Update `TypeDescriptorHeader` to set `_id` as the unique id for each specific version of a type and `tid` to refer to the shared type id.
-1. Update definition of 'HolonTypeDescriptor' so that all properties are defined in the single Composite. The `identifying_properties` attribute should just reference the subset of those properties that are considered identifying. Note the definition of ALL properties (whether identifying or not) are specified in the `properties` attribute.
-1. Add struct definitions for the SemanticVersion link
-1. Add struct definitions for the Conflict link
-1. Add strcut definitions for the Predecessor link 
-
-# Prototype Architecture
-<img width="612" alt="image" src="https://user-images.githubusercontent.com/17620758/200671505-9c94e13c-e515-4b48-8f3b-ccd9432e2b15.png">
-
-The MAP Prototype is based on a three-tiered architecture:
-* The **Presentation Tier** is responsible for presenting and directly interacting with human agents. It is implemented in Typescript.
-* The **Mid-Tier** is responsible for managing use case flows, providing requested information to the _Presentation Tier_, staging of updates, controlling command execution (including maintaining the undo/redo stacks), and submitting requests to the _Persistence Tier_ to create, retrieve, and update persistent data. It is implemented in Rust and provides a WASM API to the _Presentation Tier_. It depends on the _Persistence API_ provided by the _Persistence Tier_.
-* The **Persistence Tier** is responsible for permanently storing information within a holochain DHT. It is implemented in Rust and offers a _Persistence API_ to the _Mid-Tier_.
-
-## Presentation Tier Design
-
-## Mid-Tier Design
-The Mid-Tier will leverage the Command Pattern to support undo/redo operations (see [Command Pattern Wiki](https://en.wikipedia.org/wiki/Command_pattern) or [Implementing Undo/Redo with the Command Pattern video](https://m.youtube.com/watch?v=FM71_a3txTo)). This means that each offered agent action will be implemented with its own **Command object**. These Command objects will implement the `UndoableCommand` Trait. This trait defines: `execute`, `undo` and `redo` functions. Additionally, an `ActionsController` is responsible for executing commands, maintaining the undo and redo stacks, and orchestrating undo and redo operations. 
-
-## Persistence Tier Design
-<TBD>
-
 # Metaspace Governance
 
 Metaspaces provide the descriptions for the self-describing active holons that comprise the foundation of all MAP objects. It is useful to think of a metaspace as circumscribing an ecosystem of shared services and visualizers. `TypeDescriptors` contain the information _DAHN Visualizers_ require in order to present and allow interaction with MAP Holons and provide a common vocabulary for defining the _Information Access Agreements_ that form a part of service offers and agreements.  Uncontrolled change to existing `TypeDescriptor` definitions could break existing visualizers and/or _Information Access Agreements_. Uncontrolled proliferation of `TypeDescriptors` could result in unnecessary proliferation of nearly identical TypeDescriptors that works against reuse of Visualizers or Agreement templates. For exampe, imagine if 28 different Book Holon Types were defined. Or, their were 17 different bookTitle properties provided for a Book Holon Type. In effect, proliferation of nearly identical TypeDescriptors tends to fragment the MAP community into different siloes.
@@ -67,6 +40,41 @@ Each metaspace has its own DHT and associated agents. Agents have one of the fol
 
 * steward -- can read existing versions, create new versions, and resolve conflicts between versions of `TypeDescriptors`
 * reader -- can only read, but not create or update, metaspace information
+
+TODO: 
+1. Define `MetaspaceState` struct (containing `branches` and _policies_)
+1. Define `Metaspace` Trait with operations for adding (and merging?) branches and editing Metaspace policies
+1. Define `BranchState` struct (containing branch metadata and `TypeDescriptors`)
+1. Define 'Branch' Trait (supporting create of new `TypeDescriptors`, adding a versions of a `TypeDescriptor`, ...)
+1. Update `TypeDescriptorHeader` to set `_id` as the unique id for each specific version of a type and `tid` to refer to the shared type id.
+1. Update definition of 'HolonTypeDescriptor' so that all properties are defined in the single Composite. The `identifying_properties` attribute should just reference the subset of those properties that are considered identifying. Note the definition of ALL properties (whether identifying or not) are specified in the `properties` attribute.
+1. Add struct definitions for the SemanticVersion link
+1. Add struct definitions for the Conflict link
+1. Add strcut definitions for the Predecessor link 
+
+# Prototype Architecture
+<img width="612" alt="image" src="https://user-images.githubusercontent.com/17620758/200671505-9c94e13c-e515-4b48-8f3b-ccd9432e2b15.png">
+
+The MAP Prototype is based on a three-tiered architecture:
+* The **Presentation Tier** is responsible for presenting and directly interacting with human agents. It is implemented in Typescript.
+* The **Mid-Tier** is responsible for managing use case flows, providing requested information to the _Presentation Tier_, staging of updates, controlling command execution (including maintaining the undo/redo stacks), and submitting requests to the _Persistence Tier_ to create, retrieve, and update persistent data. It is implemented in Rust and provides a WASM API to the _Presentation Tier_. It depends on the _Persistence API_ provided by the _Persistence Tier_.
+* The **Persistence Tier** is responsible for permanently storing information within a holochain DHT. It is implemented in Rust and offers a _Persistence API_ to the _Mid-Tier_.
+
+Design considerations and patterns for each tier are described in the following sections.
+
+# Presentation Tier Design
+
+# Mid-Tier Design
+
+## WASM API
+
+The Mid-Tier will leverage the Command Pattern to support undo/redo operations (see [Command Pattern Wiki](https://en.wikipedia.org/wiki/Command_pattern) or [Implementing Undo/Redo with the Command Pattern video](https://m.youtube.com/watch?v=FM71_a3txTo)). This means that each offered agent action will be implemented with its own **Command object**. These Command objects will implement the `UndoableCommand` Trait. This trait defines: `execute`, `undo` and `redo` functions. Additionally, an `ActionsController` is responsible for executing commands, maintaining the undo and redo stacks, and orchestrating undo and redo operations. 
+
+## Usage of the Persistence Tier
+
+# Persistence Tier Design
+<TBD>
+
 
 # CUD Operations
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the adoption and enforcement of the **_version-on-update_** principle. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below). 
