@@ -61,3 +61,22 @@ Initial Holon Type Descriptor Node Visualizer -- no support for steward-defined 
 
 * [Issue #9: Code & Test: add steward-defined properties to UC: Edit Holon Type](https://github.com/evomimic/map-proto1/issues/9) -- extends the initial implementation to include support for adding, removing and editing steward defined properties
 
+# Implementation Notes
+
+## Commands
+
+The following command object classes (structs that implement the `UndoableCommand` trait) need to offered via the WASM API for this use case:   
+     * `UpdateMetaPropertyValue` -- allows update of a single meta-property of a `HolonTypeDescriptor`.   
+     * `Cancel`   
+     * `Commit`   
+
+_**Commands added by [Issue #9](https://github.com/evomimic/map-proto1/issues/9):**_   
+     * `AddProperty`   
+     * `UpdatePropertyAttributes`   
+     * `RemoveProperty`   
+
+_**Future Commands:**_   
+     * AddAction
+     * RemoveAction
+     * UpdateAction
+
