@@ -41,16 +41,6 @@ Each metaspace has its own DHT and associated agents. Agents have one of the fol
 * steward -- can read existing versions, create new versions, and resolve conflicts between versions of `TypeDescriptors`
 * reader -- can only read, but not create or update, metaspace information
 
-TODO: 
-1. Define `MetaspaceState` struct (containing `branches` and _policies_)
-1. Define `Metaspace` Trait with operations for adding (and merging?) branches and editing Metaspace policies
-1. Define `BranchState` struct (containing branch metadata and `TypeDescriptors`)
-1. Define 'Branch' Trait (supporting create of new `TypeDescriptors`, adding a versions of a `TypeDescriptor`, ...)
-1. Update `TypeDescriptorHeader` to set `_id` as the unique id for each specific version of a type and `tid` to refer to the shared type id.
-1. Update definition of 'HolonTypeDescriptor' so that all properties are defined in the single Composite. The `identifying_properties` attribute should just reference the subset of those properties that are considered identifying. Note the definition of ALL properties (whether identifying or not) are specified in the `properties` attribute.
-1. Add struct definitions for the SemanticVersion link
-1. Add struct definitions for the Conflict link
-1. Add strcut definitions for the Predecessor link 
 
 # Prototype Architecture
 <img width="612" alt="image" src="https://user-images.githubusercontent.com/17620758/200671505-9c94e13c-e515-4b48-8f3b-ccd9432e2b15.png">
@@ -107,10 +97,6 @@ Every `TypeDescriptor` is identified by an immutable type identifier (`tid`) tha
 The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creational/builder.html) is leveraged to allow the components of a `TypeDescriptor` to be incrementally added and modified during the creation process using a separate `TypeDescriptorBuilder` type. The `TypeDescriptorBuilder` can be thought of as a staging object that allows incremental definition of the various aspects of a `TypeDescriptor`. Once the `TypeDescriptorBuilder` has been updated to reflect the desired state, it can be used to create a new version of a `TypeDescriptor`. This approach enables creation flexibility while also allowing the attributes of `TypeDescriptor` to be specified as immutable to enforce the _version-on-update _principle. 
 
 The builder object also tracks the changes made to the object under construction and summarizes them into a _breaking_ _warning_ or _non-breaking_ state variable (as described in the next section). At commit, this variable is used to determine the semantic version number to assign to the immutable built version.
-
-TODO:
-1. Define Builder structs for each of the base TypeDescriptor types defined in the ontology
-1. Define TypeBuilder trait with 
 
 ## Rules for Classifying Changes as _Breaking_, _Warning_, or _NonBreaking_
 ### Breaking Changes
@@ -178,8 +164,21 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 
 `makeNotIdentifying` -- removes a property from the list of identifying properties  -- returns Some/Error enum.
 
-TODO:
+
+TODO (the following will be removed once they have been reflected in github issues/stories) 
+1. Define `MetaspaceState` struct (containing `branches` and _policies_)
+1. Define `Metaspace` Trait with operations for adding (and merging?) branches and editing Metaspace policies
+1. Define `BranchState` struct (containing branch metadata and `TypeDescriptors`)
+1. Define 'Branch' Trait (supporting create of new `TypeDescriptors`, adding a versions of a `TypeDescriptor`, ...)
+1. Update `TypeDescriptorHeader` to set `_id` as the unique id for each specific version of a type and `tid` to refer to the shared type id.
+1. Update definition of 'HolonTypeDescriptor' so that all properties are defined in the single Composite. The `identifying_properties` attribute should just reference the subset of those properties that are considered identifying. Note the definition of ALL properties (whether identifying or not) are specified in the `properties` attribute.
+1. Add struct definitions for the SemanticVersion link
+1. Add struct definitions for the Conflict link
+1. Add struct definitions for the Predecessor link 
 1. Add trait functions for relationships
+1. Define Builder structs for each of the base TypeDescriptor types defined in the ontology
+1. Define TypeBuilder trait with 
+
 
 
 
