@@ -41,7 +41,7 @@
 
 * The _Holon Type Drop List_ is an instance of a _Single-Select Drop List Action Visualizer_. See [Property Visualizers](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/dahn-human-experience-of-the-map/dahn-visualizers/property-visualizers) in the MAP Gitbook for more details. To use this visualizer, the list string values to display can be retrieved from the type_name attributes of the HolonTypes returned by the `GetAllHolonTypes` fn.
 
-* For the 
+* For the _DEFINE A NEW HOLON TYPE_, the CreateNewHolonType Command object (delivered via [Issue #10](https://github.com/evomimic/map-proto1/issues/10)), can be passed to the ActionsController to get the HolonTypeBuilder used to stage updates for this HolonType 
 
 
 
