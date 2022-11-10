@@ -27,6 +27,12 @@ MAP Home Page:
 
 # Implementation Notes
 
+* The actions hierarchy for the Canvas Tool Bar is shown in the following figure:
+
+![](https://github.com/evomimic/map-proto1/blob/0651866b34956d79c7a08266bb87d88465000455/images/CanasToolBar-Proto1.png)
+
 * See [images folder](https://github.com/evomimic/map-proto1/tree/main/images) for **MAP Icon** and **DAHN Icon** images.
+
+
 
 
