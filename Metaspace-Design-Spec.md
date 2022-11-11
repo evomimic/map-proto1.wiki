@@ -76,6 +76,7 @@ Many commercial apps now support a _continuous save_ feature that protects peopl
 * _**[Responsive Web Design](https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design)**_. Responsive design is out of scope for the initial prototype.
 * _**[Material 3 Design](https://m3.material.io)**_ is specified for DAHN and its use is preferred for the prototype. However, Material 3 components are not scheduled for release until late 2022, so Material 2 is the fall back.  
 * _**[Web Components](https://developer.mozilla.org/en-US/docs/Web/Web_Components)**_ is specified for DAHN and its use is preferred for the prototype.  
+* _**[Design Tokens](https://m3.material.io/foundations/design-tokens/overview)**_ -- are specified for DAHN and their use is preferred for the prototype.
 
 # Mid-Tier Design
 
