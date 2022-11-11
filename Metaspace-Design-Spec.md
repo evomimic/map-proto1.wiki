@@ -73,8 +73,9 @@ Many commercial apps now support a _continuous save_ feature that protects peopl
 * _**Undoable Commands**_. The ability to support undo/redo is an important usability feature that is relatively straightforward to implement if designed in from the outset. Therefore, the prototype will support undo/redo at a command level. Initially, the commands will be relatively coarse-grained. Finer-grained commands (supporting finer-grained undo) can be adopted later, if desired. 
 * _**Internationalization.**_ Designing for internationalization is out of scope for the initial prototype.  
 * _**Accessibility**_. Designing for accessibility is out of scope for the initial prototype.  
-* _**Responsive Design**_. Responsive design is out of scope for the initial prototype
-
+* _**[Responsive Web Design](https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design)**_. Responsive design is out of scope for the initial prototype.
+* _**[Material 3 Design](https://m3.material.io)**_ is specified for DAHN and its use is preferred for the prototype. However, Material 3 components are not scheduled for release until late 2022, so Material 2 is the fall back.  
+* _**[Web Components](https://developer.mozilla.org/en-US/docs/Web/Web_Components)**_ is specified for DAHN and its use is preferred for the prototype.  
 
 # Mid-Tier Design
 
@@ -84,16 +85,7 @@ The WASM API derives some inspiration from [RESTful design constraints](https://
 
 The Mid-Tier will leverage the Command Pattern to support undo/redo operations (see [Command Pattern Wiki](https://en.wikipedia.org/wiki/Command_pattern) or [Implementing Undo/Redo with the Command Pattern video](https://m.youtube.com/watch?v=FM71_a3txTo)). This means that each offered agent action will be implemented with its own **Command object**. These Command objects will implement the `UndoableCommand` Trait. This trait defines: `execute`, `undo` and `redo` functions. Additionally, an `ActionsController` is responsible for executing commands, maintaining the undo and redo stacks, and orchestrating undo and redo operations. 
 
-## Usage of the Persistence Tier
-
-
-
-# Persistence Tier Design
-
-The prototype will use **_holochain_** as its persistent storage mechanism. In the future, we may abstract the choice of storage technology away by leveraging the [AD4M API's](https://ad4m.dev). 
-
-
-# CUD Operations
+## CUD Operations
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the adoption and enforcement of the **_version-on-update_** principle. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below). 
 
 ## Object Identity
@@ -105,6 +97,9 @@ The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creati
 The builder object also tracks the changes made to the object under construction and summarizes them into a _breaking_ _warning_ or _non-breaking_ state variable (as described in the next section). At commit, this variable is used to determine the semantic version number to assign to the immutable built version.
 
 ## Rules for Classifying Changes as _Breaking_, _Warning_, or _NonBreaking_
+
+As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented. Otherwise, the PATCH number is incremented.
+
 ### Breaking Changes
 * Deleting a `TypeDescriptor` (i.e., adding a `TypeDescriptor` to the `DeletedTypeDescriptor` list)  (NOTE: `Released` `TypeDescriptors` must be first be `Deprecated` before they may be `Deleted`)
 * Adding a property to `identifying_properties`
@@ -136,11 +131,11 @@ Each `TypeDescriptor` is assigned a _semantic version number_. Within each Metas
 As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. Updates are applied from the root down (HolonTypeDescriptor) down. 
 To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
 
-### Conflict Resolution
+## Conflict Resolution
 
-As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented. Otherwise, the PATCH number is incremented.
 
-## Functions provided by `DescriptorBuilder` trait.
+
+## Functions provided by `DescriptorBuilder` trait.   
 
 `create(metaspace_id, branch_id, type): TypeDescriptorBuilder`  -- creates a new `TypeDescriptorBuilder` of a specified type, on the specified branch within the specified metaspace. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number is assigned.
 
@@ -161,7 +156,7 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 `delete`  
   
 
-## Functions provided by HolonDescriptorBuilder trait
+### Functions provided by HolonDescriptorBuilder trait  
 `addProperty` -- adds a new property to the properties list for a HolonDescriptorBuilder -- first deriving the properties composite if this is the first property being added to this HolonDescriptorBuilder
 
 `removeProperty` -- marks a property as removed
@@ -169,6 +164,16 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 `makeIdentifying` -- adds an existing property to the list of identfying_properties -- returns Some/Error enum.
 
 `makeNotIdentifying` -- removes a property from the list of identifying properties  -- returns Some/Error enum.
+
+
+## Usage of the Persistence Tier
+
+
+
+# Persistence Tier Design
+
+The prototype will use **_holochain_** as its persistent storage mechanism. In the future, we may abstract the choice of storage technology away by leveraging the [AD4M API's](https://ad4m.dev). 
+
 
 
 TODO (the following will be removed once they have been reflected in github issues/stories) 
