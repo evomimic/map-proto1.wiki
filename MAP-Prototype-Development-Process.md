@@ -16,6 +16,7 @@ Each story (i.e., issue) should have its own branch (e.g., `issue4`). When you s
 1. fork a new branch for the story you are working on -- the name of the branch should simply be "issue" followed by the issue # of your story (e.g., `issue4`) 
 1. you can commit your changes (at any time) to this story branch. 
 1. When you have the story functionality implemented and tested and feel it is ready to be pulled into the `proto_dev` branch, make sure your latest changes have been committed to your story branch, then create a "pull request" for your changes
+1. Once the pull_request has been reviewed and accepted, then the story branch should then be deleted (to keep from proliferating a bunch of branches).
  
 ## Story Lifecycle
 
