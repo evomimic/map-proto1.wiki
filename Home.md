@@ -11,7 +11,7 @@ The prototype use cases are specified in: [Use Case Model](https://github.com/ev
 
 The prototype architecture is expressed in the following diagram:
 
-![Prototype Architecture Diagram showing tiers and hApps](https://github.com/evomimic/map-proto1/blob/c394f7c6817995edad64a93ef5fb56142c8106fd/images/MAPPrototypeArch.png)
+![Prototype Architecture Diagram showing tiers and hApps](https://github.com/evomimic/map-proto1/blob/2df2a26388cf4ef28d9a9f6dcf53d8b6b0c1f0fe/images/MAPPrototypeArch.png)
 
 The architecture includes the _dahn client_ and three holochain applications (hApp's): _metaspace_, _holonspace_ and _dahn_. Each hApp can be thought of as a _microservice_. The _dahn client_ provides the human experience of the MAP prototype for all three hApps. All three   hApps are executed within the **Holochain Conductor**. The conductor also coordinates sharing and replication of persistent data across the holochain _distributed hash table_ (dht) for each hApp.
 
