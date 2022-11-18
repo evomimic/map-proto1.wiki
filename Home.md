@@ -5,7 +5,10 @@ This is the home page for the design of the initial MAP prototype. The intent is
 * to persistently store them in holochain zomes
 * to interact with holon types and holons via a DAHN 2D Canvas Visualizer, DAHN Node Visualizer, DAHN String Property Visualizer.
 
-The prototype design is expressed in the following:
-* [Use Case Model](https://github.com/evomimic/map-proto1/wiki/MAP-Prototype-Use-Case-Model)
+The prototype use cases are specified in: [Use Case Model](https://github.com/evomimic/map-proto1/wiki/MAP-Prototype-Use-Case-Model)
+
+The prototype architecture is expressed in the following diagram:
+
+
 * [Metaspace Design Spec](https://github.com/evomimic/map-proto1/wiki/Metaspace-Design-Spec)
 
