@@ -13,9 +13,7 @@ The prototype architecture is expressed in the following diagram:
 
 ![Prototype Architecture Diagram showing tiers and hApps](https://github.com/evomimic/map-proto1/blob/2df2a26388cf4ef28d9a9f6dcf53d8b6b0c1f0fe/images/MAPPrototypeArch.png)
 
-The architecture includes the _dahn client_ and three holochain applications (hApp's): _metaspace_, _holonspace_ and _dahn_. Each hApp can be thought of as a _microservice_. The _dahn client_ provides the human experience of the MAP prototype for all three hApps. All three   hApps are executed within the **Holochain Conductor**. The conductor also coordinates sharing and replication of persistent data across the holochain _distributed hash table_ (dht) for each hApp.
-
-Note that unlike conventional client-server, SOA or REST application architectures, where the services execute in a different address space (and typically on a different computing node) from the client, in the holochain architecture, the client and services execute in the same address space. This means all service invocations are local calls on the WASM API, not http(s) network calls.  
+The architecture includes the _dahn client_ and three holochain applications (hApp's): _metaspace_, _holonspace_ and _vspace_. Each hApp can be thought of as a _microservice_. The _dahn client_ provides the human experience of the MAP prototype for all three hApps. All three   hApps are executed within the **Holochain Conductor**. The conductor also coordinates sharing and replication of persistent data across the holochain _distributed hash table_ (dht) for each hApp.
 
 ## Prototype Repository Code Structure
 
