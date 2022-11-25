@@ -11,7 +11,7 @@ The prototype use cases are specified in: [Use Case Model](https://github.com/ev
 
 The prototype architecture is expressed in the following diagram:
 
-![Prototype Architecture Diagram showing tiers and hApps](https://github.com/evomimic/map-proto1/blob/4e06a8f579ba67d50b49a948a833a3e160bb4bbf/images/MAPPrototypeArch.png)
+![Prototype Architecture Diagram showing tiers and hApps](https://github.com/evomimic/map-proto1/blob/691a19e0a4cede05903668809999e8e6bd1173bd/images/MAPPrototypeArch.png)
 
 The architecture includes the _dahn client_ and three holochain applications (hApp's): _metaspace_, _holonspace_ and _vspace_.  The _dahn client_ is implemented in Typescript and provides the human experience of the MAP prototype for all three hApps. Each hApp can be thought of as a _microservice_ that is implemented in Rust and both executes in and exposes a WASM API to the **[Holochain Conductor](https://developer.holochain.org/concepts/2_application_architecture/#conductor)**. The conductor mediates communication between clients and hApps and also coordinates sharing and replication of persistent data across the holochain _distributed hash table_ (dht) for each hApp.  
 
@@ -21,7 +21,7 @@ The prototype architecture reflects holochain structural conventions. Each hApp'
 
 The `integrity` zomes' `model` package contains the Rust definitions for the objects comprising the data model layer for the hApp. For now, these structs are exposed directly. In the future, we may choose to encapsulate these data model elements behind an API layer that exposes internal state only through trait fns. 
 
-Coordinator zomes feature a strong separation between _API_ (defined as Rust traits) and _implementation_. Both callers and implementers of coordinator API's depend upon the `api` package. Nothing should ever depend on `impl` packages. This both encapsulates implementation choices and avoids circular package dependencies.
+`Coordinator` zomes feature a strong separation between _API_ (defined as Rust traits) and _implementation_. Both callers and implementers of coordinator API's depend upon the `api` package. Nothing should ever depend on `impl` packages. This both encapsulates implementation choices and avoids circular package dependencies.
 
 ## Prototype Repository Code Structure
 
