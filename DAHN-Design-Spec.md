@@ -4,6 +4,8 @@ This page specifies the design of the Dynamic, Adaptive Holon Navigator (DAHN) f
 This iteration of DAHN will be implemented in TypeScript, using the Angular framework and the following additional components:
 _**<Thomas: please supply these>**_
 
+## Iterative Development
+
 DAHN depends upon robust _Metaspace_ and _HolonSpace_ capabilities that don't yet exist. For now, we need to bootstrap some elements that will eventually be replaced by DAHN. 
 
 Nevertheless, the prototype offers the opportunity to begin to flesh out some DAHN elements:
