@@ -1,5 +1,6 @@
 There are a number of packaging considerations:
-* **_Rust packaging elements_**: workspaces, packages, crates (library and binary), modules, and sub-modules
+* Git structuring elements: repositories, branches, directories 
+**_Rust packaging elements_**: workspaces, packages, crates (library and binary), modules, and sub-modules
 * _**Holochain packaging elements**_: DNAs, Zomes (Integrity and Coordination), hApps
 * _**Architectural principles**_: separation of concerns, modularity, avoiding circular dependencies, evolvability, independent releasability
 * _**Understandability**_: how intuitive is the overall repo structure? Does it follow common conventions and idioms?
