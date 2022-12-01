@@ -10,5 +10,5 @@ The folders hierarchy within the map-proto1 github repository reflects the proto
 Some guiding principles:
 1. All code must (ultimately) live in a zome, but independent library crates can be pulled into zomes.
 1. _Integrity zome_ code (and the library crates they include) must not be mixed with _coordinator zome_ code.
-1. _Coordinator zomes_ depend upon _integrity zomes_, but not the other way around. The locations (paths) 
+1. _Coordinator zomes_ depend upon _integrity zomes_, but not the other way around. So path expressions in coordinator zome code are sensitive to their place in the Rust packaging hierarchy.
 
