@@ -28,10 +28,3 @@ The Mid-Tier will leverage the _**Command Pattern**_ to support undo/redo operat
 ## Commands
 
 
-## Prototype Repository Code Structure
-
-The folders hierarchy within the map-proto1 github repository reflects the prototype architecture and holochain repository conventions. 
-
-
-
-Design for the metaspace hApp is specified in the [Metaspace Design Spec](https://github.com/evomimic/map-proto1/wiki/Metaspace-Design-Spec)
