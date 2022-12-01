@@ -1,5 +1,5 @@
 There are a number of packaging considerations:
-* Git structuring elements: repositories, branches, directories 
+* _**Git structuring elements**_: repositories, branches, directories 
 **_Rust packaging elements_**: workspaces, packages, crates (library and binary), modules, and sub-modules
 * _**Holochain packaging elements**_: DNAs, Zomes (Integrity and Coordination), hApps
 * _**Architectural principles**_: separation of concerns, modularity, avoiding circular dependencies, evolvability, independent releasability
@@ -12,4 +12,5 @@ Some guiding principles:
 1. All code must (ultimately) live in a zome, but independent library crates can be pulled into zomes.
 1. _Integrity zome_ code (and the library crates they include) must not be mixed with _coordinator zome_ code.
 1. _Coordinator zomes_ depend upon _integrity zomes_, but not the other way around. So path expressions in coordinator zome code are sensitive to their place in the Rust packaging hierarchy.
+1. Clean separation of interfaces from implementation is an essential aspect of multiple design patterns (e.g., Strategy, Decorator, Chain of Responsibility)
 
