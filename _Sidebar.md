@@ -1,5 +1,5 @@
 [MAP Prototype Development Process](https://github.com/evomimic/map-proto1/wiki/MAP-Prototype-Development-Process)
-
+[Prototype Code Structure](https://github.com/evomimic/map-proto1/wiki/Prototype-Repository-Code-Structure)
 [MAP Prototype Use Case Model](https://github.com/evomimic/map-proto1/wiki/MAP-Prototype-Use-Case-Model)    
 * [UC: View MAP Home Page](https://github.com/evomimic/map-proto1/wiki/UC:-View-MAP-Home-Page)    
 * [UC: Select and View Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Select-and-View-Holon-Type)    
