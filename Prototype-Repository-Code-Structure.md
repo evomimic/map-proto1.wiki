@@ -3,7 +3,7 @@ There are a number of packaging considerations:
 * _**Holochain packaging elements**_: DNAs, Zomes (Integrity and Coordination), hApps
 * _**Architectural principles**_: separation of concerns, modularity, avoiding circular dependencies, evolvability, independent releasability
 * _**Understandability**_: how intuitive is the overall repo structure? Does it follow common conventions and idioms?
-* _**Fast refactoring vs. Modularity**_ : playing with architectural alternatives for the MAP is one of the goals of the prototype. Prematurely imposing a highly modular structure (though beneficial in the long haul) can make re-factoring the structure difficult and time-consuming. On the other hand, the viability of a modular structure is only understood when we actually try it out. It's hard to make micro services out of a monolith.
+* _**Fast refactoring vs. Modularity**_ : Prematurely imposing a highly modular structure (though beneficial in the long haul) can make re-factoring the structure difficult and time-consuming. While in early prototyping phases, the architecture is very fluid.  On the other hand, the viability of a modular structure is only understood when we actually try it out. It's hard to make micro services out of a monolith. Experimenting with architectural alternatives for the MAP is one of the goals of the prototype
 
 The folders hierarchy within the map-proto1 github repository reflects the prototype architecture and holochain repository conventions.
 
