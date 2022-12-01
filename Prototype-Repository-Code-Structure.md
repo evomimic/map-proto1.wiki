@@ -63,7 +63,7 @@ The proposed structured was derived from the following packaging principles:
 1. _Integrity zome_ code (and the library crates they include) must not be mixed with _coordinator zome_ code.
 1. _Coordinator zomes_ depend upon _integrity zomes_, but not the other way around. So _path expressions_ in coordinator zome code are more sensitive to their place in the Rust packaging hierarchy.
 1. Each _coordinator zome_ is typically fairly strongly coupled with a particular _integrity zome_, so the path to that _integrity zome_ should be fairly stable.
-1. Clean separation of interfaces from implementation is an essential aspect of multiple design patterns (e.g., Strategy, Decorator, Chain of Responsibility).
+1. Clean separation of interfaces from implementation is an essential aspect of multiple design patterns (e.g., Strategy, Decorator, Chain of Responsibility). To avoid inadvertent dependencies on implementation code, separate crates are required for api vs. implementation.
 
 
 
