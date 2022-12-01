@@ -9,7 +9,9 @@ There are a number of packaging considerations:
 The folders hierarchy within the map-proto1 github repository reflects the prototype architecture and holochain repository conventions.
 
 Some guiding principles:
+1. Each holochain zome is realized as a Rust Library Crate.
 1. All code must (ultimately) live in a zome, but independent library crates can be pulled into zomes.
+1. A single zome may be included in more than one DNA -- i.e., DNA's are associated with zomes, but they don't aggregate them. So zomes, probably shouldn't be placed hierarchically under a particular DNA folder.
 1. _Integrity zome_ code (and the library crates they include) must not be mixed with _coordinator zome_ code.
 1. _Coordinator zomes_ depend upon _integrity zomes_, but not the other way around. So path expressions in coordinator zome code are sensitive to their place in the Rust packaging hierarchy.
 1. Clean separation of interfaces from implementation is an essential aspect of multiple design patterns (e.g., Strategy, Decorator, Chain of Responsibility)
