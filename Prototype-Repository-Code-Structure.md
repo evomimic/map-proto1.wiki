@@ -16,21 +16,21 @@ There are a number of packaging considerations:
 * crates -- all Zome code
   * coordinator_zomes (contains library crates that comply with Holonchain HDI rules regarding coordinator zomes)
     * apis - folder containing all (and only) api crates
-      * <cz1>-api - folder containing the definition of the API Crate for coordinator zome cz1 (substitute the actual zome name for cz1).
+      * cz1-api - folder containing the definition of the API Crate for coordinator zome cz1 (substitute the actual zome name for cz1).
         * src -- contains all source code
         * tests -- contains unit test code for this zome
         * Cargo.toml -- Rust package manifest
         * README.md -- standard README documentation for this zome
-      * <cz2>-api - folder containing definition of the API Crate for coordinator zome cz2 (has some underlying structure as <cz1>-api).
+      * cz2-api - folder containing definition of the API Crate for coordinator zome cz2 (has some underlying structure as <cz1>-api).
     * impls - folder containing all (and only) crates containing implementations of the API's defined in the api crates
-      * <cz1>-impl - folder containing definition of the impl Crate for coordinator zome cz1 (substitute the actual zome name for cz1).
+      * cz1-impl - folder containing definition of the impl Crate for coordinator zome cz1 (substitute the actual zome name for cz1).
         * src -- contains all source code
         * tests -- contains unit test code for this zome
         * Cargo.toml -- Rust package manifest
         * README.md -- standard README documentation for this zome
-      * <cz2>-api - folder containing definition of the API Crate for coordinator zome cz2 (has some underlying structure as <cz1>-api)
+      * cz2-api - folder containing definition of the API Crate for coordinator zome cz2 (has some underlying structure as <cz1>-api)
   * integrity_zomes (contains library crates that comply with Holonchain HDI rules regarding integrity zomes)
-      * <iz1> - folder containing the definition of the Crate for integrity zome iz1 (substitute the actual zome name for iz1).
+      * iz1 - folder containing the definition of the Crate for integrity zome iz1 (substitute the actual zome name for iz1).
         * src -- contains all source code
         * tests -- contains unit test code for this zome
         * Cargo.toml -- Rust package manifest
