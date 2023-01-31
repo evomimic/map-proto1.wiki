@@ -22,14 +22,14 @@ Metaspace governance embodies the protocols, values and norms of the social syst
 1. Support the controlled evolution of the metaspace in a way that both fosters innovation and protects components that depend on `TypeDescriptors` (e.g., _Information Access Agreements_ and _DAHN Visualizers_) against the disruptive effects of change.
 1. Ensure the health of the metaspace (e.g., avoid polluting the metaspace by proliferating nearly identical `TypeDescriptors`)
 
-To address these goals, the design segregates _**updates**_ from _**releases**_. Only _released_ `TypeDescriptor` versions can be used by metaspace clients. _**Semantic versioning**_ of `TypeDescriptors` allows _breaking changes_ to be distinguished from _warning_changes_ and _non-breaking changes_. This helps clients of a `TypeDescriptor` decide when and how to adopt a new released version of a `TypeDescriptor`. Examples of _breaking changes_ include removing a TypeDescriptor, a property from a holon type, or a relationship, or strengthening a constraint (e.g., increasing the minimum length or decreasing the maximum length of a property). Weakening a constraint (e.g., reducing the minimum length or increasing the maximum length) are not considered breaking changes because any existing data that satisfies the prior constraint will also satisfy the weakened state. But it is possible that some code could have been written that assumes the prior constraint. For example, a visualizer may layout a property visualizer under the assumption its max length is 100 bytes. If the max length constraint is increased to 500 bytes, the layout may no longer work. For this reason, weakening a constraint is considered a "warning_change". Existing data will continue to be valid, but some code may exhibit unexpected behavior. 
+To address these goals, the design segregates _**updates**_ from _**releases**_. Only _released_ `TypeDescriptor` versions can be used by metaspace clients. _**Semantic versioning**_ of `TypeDescriptors` allows _breaking changes_ to be distinguished from _warning_changes_ and _non-breaking changes_. This helps clients of a `TypeDescriptor` decide when and how to adopt a newly released version of a `TypeDescriptor`. Examples of _breaking changes_ include removing a TypeDescriptor, a property from a holon type, or a relationship, or strengthening a constraint (e.g., increasing the minimum length or decreasing the maximum length of a property). Weakening a constraint (e.g., reducing the minimum length or increasing the maximum length) are not considered a breaking change because any existing data that satisfies the prior constraint will also satisfy the weakened constraint. But it is possible that some code could have been written that assumes the prior constraint. For example, a visualizer may layout a property visualizer under the assumption its max length is 100 bytes. If the max length constraint is increased to 500 bytes, the layout may no longer work. For this reason, weakening a constraint is considered a "warning_change". Existing data will continue to be valid, but some code may exhibit unexpected behavior. 
 
 Updates to metaspaces (e.g., adding new `TypeDescriptors` or adding new versions of existing `TypeDescriptors`) are likely to be relatively rare operations performed by a relatively small number of stewards working collaboratively. The design allows these updates to happen in parallel. This leads to the potential for two (or more) stewards to make updates to the same `TypeDescriptors`. There are different strategies for dealing with this possibility:
 1. Pessimistic Concurrency Control (e.g., via [2-Phase Commit](https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html) or [Paxos](https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html))
 1. [Optimistic](https://en.wikipedia.org/wiki/Optimistic_concurrency_control) or [Multi-Version](https://en.wikipedia.org/wiki/Multiversion_concurrency_control) Concurrency Control with rollbacks when a conflicting update is discovered
 1. Conflict-Free Replicating Data Type ([CRDT's](https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type#G-Set_(Grow-only_Set))) with automatic resolution of potential conflicts, e.g., via Last-Write-Wins (LWW) 
 
-The approach proposed here is a variant of CRDT/LWW. Potentially conflicting updates are automatically-resolved via LWW, but non-accepted updates are retained so that they can be manually merged by stewards later. Each update a steward makes is treated as a proposal and all proposals are provisionally accepted. Instead of algorithmically picking a winner, the stewards hhow to resolve potentially conflicting proposals. 
+The approach proposed here is a variant of CRDT/LWW. Potentially conflicting updates are automatically-resolved via LWW, but non-accepted updates are retained so that they can be manually merged by stewards later. Each update a steward makes is treated as a proposal and all proposals are provisionally accepted. Instead of algorithmically picking a winner, the stewards decide how to resolve potentially conflicting proposals. 
 
 On the other hand, _**usage**_ of `TypeDescriptors` (e.g., by _Information Access Agreements_ and/or _DAHN Visualizers_) is considered to be widespread. The cost of adopting a new version of a `TypeDescriptor` can be expensive, especially if the new version includes a **_breaking change_** (BR). Therefore, `TypeDescriptors` are assumed to go through a lifecycle process that includes reviewing proposed updates before releasing them.
 
@@ -56,7 +56,7 @@ The builder object also tracks the changes made to the object under construction
 
 ## Rules for Classifying Changes as _Breaking_, _Warning_, or _NonBreaking_
 
-As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `bug-fix`. The exact rules for doing so are specified below.  At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. If only non-breaking changes are made, the MINOR version is incremented. Otherwise, the PATCH number is incremented.
+As updates are made to a `TypeDescriptorBuilder`, each change is marked as `breaking`, `non-breaking` or `warning`. The exact rules for doing so are specified below.  
 
 ### Breaking Changes
 * Deleting a `TypeDescriptor` (i.e., adding a `TypeDescriptor` to the `DeletedTypeDescriptor` list)  (NOTE: `Released` `TypeDescriptors` must be first be `Deprecated` before they may be `Deleted`)
@@ -83,11 +83,21 @@ The Metaspace adapts the [semantic versioning](https://semver.org) approach init
 
 > Additional labels for pre-release and build metadata are available as extensions to the MAJOR.MINOR.PATCH format.
 
-Each `TypeDescriptor` is assigned a _semantic version number_. Within each Metaspace branch, versions are chained in a linear linked list and each component of the semantic version number is incremented monotonically. Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
+The MAP Metaspace alters these semantics somewhat since type descriptors are not the same as API definitions (with code implementations).
+
+Each `TypeDescriptor` is assigned a _semantic version number_. 
+
+At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version as follows:
+1. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. 
+1. Otherwise, if any warning changes are made, the MINOR version is incremented. 
+1. Otherwise, if any non-breaking or warning changes are made, the PATCH number is incremented.
+1. Otherwise (no changes of any kind), no new version is created.
+
+Within each Metaspace branch, versions are chained in a linear linked list and each component of the semantic version number is incremented monotonically. Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
 
 ### Build Top Down
 As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. Updates are applied from the root down (HolonTypeDescriptor) down. 
-To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
+To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder. To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
 
 ## Conflict Resolution
 
