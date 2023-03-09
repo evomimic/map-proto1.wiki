@@ -103,7 +103,13 @@ To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder. To
 
 
 
-## Functions provided by `DescriptorBuilder` trait.   
+## Builder API's (trait definitions)
+Builder Traits will be defined for each of the TypeDescriptor types as described below:
+
+The `DescriptorBuilder` trait provides shared helper functions used to populate TypeHeader fields using a fluent style API:
+    fn with_type_name(&self, type_name:String)->Self;
+    fn with_description(&self, description:String)->Self;
+    fn with_is_dependent(&self, is_dependent:bool)->Self;
 
 `createHolonDescriptor(branch_id): TypeDescriptorBuilder`  -- creates a new (empty) `HolonDescriptorBuilder`, on the specified branch. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number is assigned.
 
