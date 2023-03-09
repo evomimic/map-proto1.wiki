@@ -105,7 +105,7 @@ To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder. To
 
 ## Functions provided by `DescriptorBuilder` trait.   
 
-`create(metaspace_id, branch_id, type): TypeDescriptorBuilder`  -- creates a new `TypeDescriptorBuilder` of a specified type, on the specified branch within the specified metaspace. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number is assigned.
+`createHolonDescriptor(branch_id): TypeDescriptorBuilder`  -- creates a new (empty) `HolonDescriptorBuilder`, on the specified branch. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number is assigned.
 
 `clone(metaspace_id, branch_id, descriptor)`  -- creates a new `TypeDescriptorBuilder` specified branch within the specified metaspace from an existing version of `descriptor`. The new `TypeDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned. Note that cloning does a deep copy.
 
@@ -124,7 +124,8 @@ To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder. To
 `delete`  
   
 
-### Functions provided by HolonDescriptorBuilder trait  
+### Functions provided by HolonDescriptorBuilder trait 
+`create()` 
 `addProperty` -- adds a new property to the properties list for a HolonDescriptorBuilder -- first deriving the properties composite if this is the first property being added to this HolonDescriptorBuilder
 
 `removeProperty` -- marks a property as removed
