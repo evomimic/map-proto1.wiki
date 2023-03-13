@@ -47,12 +47,12 @@ Each metaspace has its own DHT and associated agents. Agents have one of the fol
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the adoption and enforcement of the **_version-on-update_** principle. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below). 
 
 ## Object Identity
-Every `TypeDescriptor` is identified by an immutable type identifier (`tid`) that is assigned when the (first version) of the TypeDescriptor is created. Each version of a `TypeDescriptor` is identified an immutable object identifier (`_id`). Additionally, each version of a `TypeDescriptor` can be tagged with a unique _semantic version number_. This tag is assigned as part of the synchronization process (described below). Within the version history of a `TypeDescriptor`, the `tid` remains the same.
+Every `TypeDescriptor` is identified by an immutable type identifier (`tid`) that is assigned when the (first version) of the TypeDescriptor is created. Each version of a `TypeDescriptor` is identified an immutable object identifier (`oid`). Additionally, each version of a `TypeDescriptor` can be tagged with a unique _semantic version number_. This tag is assigned as part of the synchronization process (described below). Within the version history of a `TypeDescriptor`, the `tid` remains the same.
 
 ## Builder Pattern
 The [Builder Pattern](https://rust-unofficial.github.io/patterns/patterns/creational/builder.html) is leveraged to allow the components of a `TypeDescriptor` to be incrementally added and modified during the creation process using a separate `TypeDescriptorBuilder` type. The `TypeDescriptorBuilder` can be thought of as a staging object that allows incremental definition of the various aspects of a `TypeDescriptor`. Once the `TypeDescriptorBuilder` has been updated to reflect the desired state, it can be used to create a new version of a `TypeDescriptor`. This approach enables creation flexibility while also allowing the attributes of `TypeDescriptor` to be specified as immutable to enforce the _version-on-update _principle. 
 
-The builder object also tracks the changes made to the object under construction and summarizes them into a _breaking_ _warning_ or _non-breaking_ state variable (as described in the next section). At commit, this variable is used to determine the semantic version number to assign to the immutable built version.
+The builder object also tracks the changes made to the object under construction and summarizes them into a _breaking_ _warning_ or _non-breaking_ state variable (as described in the next section). At build, this variable is used to determine the semantic version number to assign to the immutable built version.
 
 ## Rules for Classifying Changes as _Breaking_, _Warning_, or _NonBreaking_
 
@@ -73,19 +73,17 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 
 
 ## Semantic Versioning
-The Metaspace adapts the [semantic versioning](https://semver.org) approach initially created to manage API evolution to support schema evolution (i.e., `TypeDescriptor` evolution). Per the _semver_ summary:
+The Metaspace adapts the [semantic versioning](https://semver.org) approach initially created to manage API evolution to support schema evolution (i.e., `TypeDescriptor` evolution). 
 
-> Given a version number MAJOR.MINOR.PATCH, increment the:
+> Given a version number MAJOR.WARNING.PATCH, increment the:
 
-> * MAJOR version when you make incompatible API changes  
-> * MINOR version when you add functionality in a backwards compatible manner  
-> * PATCH version when you make backwards compatible bug fixes  
+> * MAJOR version when you make any `breaking change` 
+> * WARNING version when you make a `warning` change  
+> * PATCH version when you any change   
 
 > Additional labels for pre-release and build metadata are available as extensions to the MAJOR.MINOR.PATCH format.
 
-The MAP Metaspace alters these semantics somewhat since type descriptors are not the same as API definitions (with code implementations).
-
-Each `TypeDescriptor` is assigned a _semantic version number_. 
+Each `TypeDescriptor` is assigned a _semantic version number_ that is initially set to `0.0.1`.
 
 At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version as follows:
 1. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. 
@@ -108,13 +106,13 @@ Traits are defined for each of the TypeDescriptor types. For definitions, refer 
 
 
 
-`createHolonDescriptor(branch_id): TypeDescriptorBuilder`  -- creates a new (empty) `HolonDescriptorBuilder`, on the specified branch. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number is assigned.
+`createHolonDescriptor(branch_id): TypeDescriptorBuilder`  -- creates a new (empty) `HolonDescriptorBuilder`, on the specified branch. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number (0.0.1) is assigned.
 
-`clone(metaspace_id, branch_id, descriptor:HolonTypeDescriptor)`  -- creates a new `TypeDescriptorBuilder` specified branch within the specified metaspace from an existing version of `descriptor`. The new `TypeDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `TypeDescriptor` from which it was cloned. Note that cloning does a deep copy.
+`cloneHolonDescriptor(metaspace_id, branch_id, descriptor:HolonTypeDescriptor)`  -- creates a new `HolonDescriptorBuilder` specified branch within the specified metaspace from an existing version of a `HolonDescriptor`. The new `HolonDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `HolonDescriptor` from which it was cloned. Note that cloning does a deep copy.
 
-`derive(metaspace_id, branch_id, descriptor:HolonTypeDescriptor)` ...creates a new `TypeDescriptorBuilder` on the specified branch within the specified metaspace from an existing `TypeDescriptor`. The TypeDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new semantic version. Note that derive does not create Builders for its children. So, for example, upon derive or a HolonTypeDescriptor version, the HolonTypeBuilder will still reference the child `properties` CompositeTypeDescriptor and `identifing_properties` list.
+`deriveHolonDescriptor(metaspace_id, branch_id, descriptor:HolonTypeDescriptor)` ...creates a new `HolonDescriptorBuilder` on the specified branch within the specified metaspace from an existing `HolonDescriptor`. The HolonDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new semantic version. Note that `derive` does not (immediately) create Builders for its children. So, for example, upon `derive` of a HolonDescriptor version, the HolonDescriptorBuilder will still reference the child `properties` CompositeTypeDescriptor and `identifing_properties` list.
 
-`build` -- applies the changes staged in a `HolonTypeDescriptorBuilder` (sub-)hierarchy. It is during the build process that semantic version numbers are derived based on the set of changes accumulated prior to the build. For this reason, builds are applied bottoms-up.
+`build` -- applies the changes staged in a `HolonDescriptorBuilder` (sub-)hierarchy. It is during the build process that semantic version numbers are derived based on the set of changes accumulated prior to the build. For this reason, builds are applied bottoms-up.
 
 `cancel` -- abandons the changes for a version. 
 
@@ -136,6 +134,11 @@ Traits are defined for each of the TypeDescriptor types. For definitions, refer 
 `makeIdentifying` -- adds an existing property to the list of identfying_properties -- returns Some/Error enum.
 
 `makeNotIdentifying` -- removes a property from the list of identifying properties  -- returns Some/Error enum.
+
+## Deriving Identifiers and Semantic Version Numbers
+The following diagram shows how a Builder's `build` function determines `tid`, _oid_, and `version`:
+
+![Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/fe146af7ff4fb8c1e1ec1847b2b6263d3c9c9f17/images/BuilderStateMachine.png)
 
 
 ## Usage of the Persistence Tier
