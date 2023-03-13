@@ -73,23 +73,18 @@ As updates are made to a `TypeDescriptorBuilder`, each change is marked as `brea
 
 
 ## Semantic Versioning
-The Metaspace adapts the [semantic versioning](https://semver.org) approach initially created to manage API evolution to support schema evolution (i.e., `TypeDescriptor` evolution). 
+The Metaspace adapts the [semantic versioning](https://semver.org) approach initially created to manage API evolution to support schema evolution (i.e., `TypeDescriptor` evolution). The format of a TypeDescriptor's semantic version is: MAJOR.WARNING.PATCH
 
-> Given a version number MAJOR.WARNING.PATCH, increment the:
+Each `TypeDescriptor` is assigned a `version` that is initially set to `0.0.1`. 
 
-> * MAJOR version when you make any `breaking change` 
-> * WARNING version when you make a `warning` change  
-> * PATCH version when you any change   
+As new versions of a TypeDescriptor are built:
+* A change to the MAJOR version, indicates a _**breaking**_ change was made since the previous version
+* A change to the WARNING version indicates a _**warning-level**_ change was made since the previous version and NO _breaking change_s were made
+* A change to the PATCH version indicates only _**non-breaking changes**_ were made since the previous version
 
-> Additional labels for pre-release and build metadata are available as extensions to the MAJOR.MINOR.PATCH format.
+When a Metaspace steward submits a set of changes for a DescriptorBuilder, it's calculates the tid, oid, and semantic version as shown in the following diagram.
 
-Each `TypeDescriptor` is assigned a _semantic version number_ that is initially set to `0.0.1`.
-
-At the point of committing the changes for a `TypeDescriptorBuilder`, it calculates the semantic version as follows:
-1. If any breaking changes have been made to an object or any of its descendants, the MAJOR release number is incremented. 
-1. Otherwise, if any warning changes are made, the MINOR version is incremented. 
-1. Otherwise, if any non-breaking or warning changes are made, the PATCH number is incremented.
-1. Otherwise (no changes of any kind), no new version is created.
+![Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/7a956845dcce290625750948217b1cdf8dac2ee3/images/BuilderStateMachine.png)
 
 Within each Metaspace branch, versions are chained in a linear linked list and each component of the semantic version number is incremented monotonically. Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
 
