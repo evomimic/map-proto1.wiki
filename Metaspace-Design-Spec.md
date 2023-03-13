@@ -160,7 +160,7 @@ TODO (the following will be removed once they have been reflected in github issu
 1. Add struct definitions for the Predecessor link 
 1. Add trait functions for relationships
 1. Define Builder structs for each of the base TypeDescriptor types defined in the ontology
-1. Define TypeBuilder trait with 
+
 
 
 
