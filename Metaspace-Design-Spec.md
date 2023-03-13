@@ -31,7 +31,7 @@ Updates to metaspaces (e.g., adding new `TypeDescriptors` or adding new versions
 
 The approach proposed here is a variant of CRDT/LWW. Potentially conflicting updates are automatically-resolved via LWW, but non-accepted updates are retained so that they can be manually merged by stewards later. Each update a steward makes is treated as a proposal and all proposals are provisionally accepted. Instead of algorithmically picking a winner, the stewards decide how to resolve potentially conflicting proposals. 
 
-On the other hand, _**usage**_ of `TypeDescriptors` (e.g., by _Information Access Agreements_ and/or _DAHN Visualizers_) is considered to be widespread. The cost of adopting a new version of a `TypeDescriptor` can be expensive, especially if the new version includes a **_breaking change_** (BR). Therefore, `TypeDescriptors` are assumed to go through a lifecycle process that includes reviewing proposed updates before releasing them.
+On the other hand, _**usage**_ of `TypeDescriptors` (e.g., by _interface adaptors_, _Information Access Agreements_ and/or _DAHN Visualizers_) is considered to be widespread. The cost of adopting a new version of a `TypeDescriptor` can be expensive, especially if the new version includes a **_breaking change_** (BR). Therefore, `TypeDescriptors` are assumed to go through a lifecycle process that includes reviewing proposed updates before releasing them.
 
 # Private and Shared Metaspaces
 
@@ -40,7 +40,6 @@ Each metaspace has its own DHT and associated agents. Agents have one of the fol
 
 * steward -- can read existing versions, create new versions, and resolve conflicts between versions of `TypeDescriptors`
 * reader -- can only read, but not create or update, metaspace information
-
 
 
 ## CUD Operations
