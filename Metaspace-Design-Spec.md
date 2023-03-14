@@ -119,6 +119,8 @@ When a Metaspace steward submits a set of changes for a DescriptorBuilder, it's 
 
 ![Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/7a956845dcce290625750948217b1cdf8dac2ee3/images/BuilderStateMachine.png)
 
+The remaining `TypeHeader` fields are populated from the `HolonDescriptorBuilder` object.
+
 Within each Metaspace branch, versions are chained in a linear linked list and each component of the semantic version number is incremented monotonically. Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
 
 ### Build Top Down
