@@ -114,9 +114,6 @@ Traits are defined for each of the TypeDescriptor types. For definitions, refer 
 `makeNotIdentifying` -- removes a property from the list of identifying properties  -- returns Some/Error enum.
 
 ## Deriving Identifiers and Semantic Version Numbers
-The following diagram shows how a Builder's `build` function determines `tid`, _oid_, and `version`:
-
-![Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/7a956845dcce290625750948217b1cdf8dac2ee3/images/BuilderStateMachine.png)
 
 When a Metaspace steward submits a set of changes for a DescriptorBuilder, it's calculates the tid, oid, and semantic version as shown in the following diagram.
 
