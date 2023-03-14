@@ -100,11 +100,7 @@ Traits are defined for each of the TypeDescriptor types. For definitions, refer 
 
 
 
-`createHolonDescriptor(branch_id): TypeDescriptorBuilder`  -- creates a new (empty) `HolonDescriptorBuilder`, on the specified branch. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number (0.0.1) is assigned.
 
-`cloneHolonDescriptor(metaspace_id, branch_id, descriptor:HolonTypeDescriptor)`  -- creates a new `HolonDescriptorBuilder` specified branch within the specified metaspace from an existing version of a `HolonDescriptor`. The new `HolonDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `HolonDescriptor` from which it was cloned. Note that cloning does a deep copy.
-
-`deriveHolonDescriptor(metaspace_id, branch_id, descriptor:HolonTypeDescriptor)` ...creates a new `HolonDescriptorBuilder` on the specified branch within the specified metaspace from an existing `HolonDescriptor`. The HolonDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new semantic version. Note that `derive` does not (immediately) create Builders for its children. So, for example, upon `derive` of a HolonDescriptor version, the HolonDescriptorBuilder will still reference the child `properties` CompositeTypeDescriptor and `identifing_properties` list.
 
 `build` -- applies the changes staged in a `HolonDescriptorBuilder` (sub-)hierarchy. It is during the build process that semantic version numbers are derived based on the set of changes accumulated prior to the build. For this reason, builds are applied bottoms-up.
 
@@ -120,7 +116,12 @@ Traits are defined for each of the TypeDescriptor types. For definitions, refer 
   
 
 ### Functions provided by HolonDescriptorBuilder trait 
-`create()` 
+`createHolonDescriptor(branch_id): TypeDescriptorBuilder`  -- creates a new (empty) `HolonDescriptorBuilder`, on the specified branch. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number (0.0.1) is assigned.
+
+`cloneHolonDescriptor(descriptor:HolonTypeDescriptor)`  -- creates a new `HolonDescriptorBuilder` on the specified branch within the specified metaspace from an existing version of a `HolonDescriptor`. The new `HolonDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `HolonDescriptor` from which it was cloned. Note that cloning does a deep copy.
+
+`deriveHolonDescriptor(branch_id, descriptor:HolonTypeDescriptor)` ...creates a new `HolonDescriptorBuilder` on the specified branch within the specified metaspace from an existing `HolonDescriptor`. The HolonDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new semantic version. Note that `derive` does not (immediately) create Builders for its children. So, for example, upon `derive` of a HolonDescriptor version, the HolonDescriptorBuilder will still reference the child `properties` CompositeTypeDescriptor and `identifing_properties` list.
+ 
 `addProperty` -- adds a new property to the properties list for a HolonDescriptorBuilder -- first deriving the properties composite if this is the first property being added to this HolonDescriptorBuilder
 
 `removeProperty` -- marks a property as removed
@@ -132,7 +133,7 @@ Traits are defined for each of the TypeDescriptor types. For definitions, refer 
 ## Deriving Identifiers and Semantic Version Numbers
 The following diagram shows how a Builder's `build` function determines `tid`, _oid_, and `version`:
 
-![Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/fe146af7ff4fb8c1e1ec1847b2b6263d3c9c9f17/images/BuilderStateMachine.png)
+[Type Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/7a956845dcce290625750948217b1cdf8dac2ee3/images/BuilderStateMachine.png)
 
 
 ## Usage of the Persistence Tier
