@@ -81,28 +81,11 @@ As new versions of a TypeDescriptor are built:
 * A change to the WARNING version indicates a _**warning-level**_ change was made since the previous version and NO _breaking change_s were made
 * A change to the PATCH version indicates only _**non-breaking changes**_ were made since the previous version
 
-When a Metaspace steward submits a set of changes for a DescriptorBuilder, it's calculates the tid, oid, and semantic version as shown in the following diagram.
-
-![Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/7a956845dcce290625750948217b1cdf8dac2ee3/images/BuilderStateMachine.png)
-
-Within each Metaspace branch, versions are chained in a linear linked list and each component of the semantic version number is incremented monotonically. Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
-
-### Build Top Down
-As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. Updates are applied from the root down (HolonTypeDescriptor) down. 
-To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder. To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
-
-## Conflict Resolution
-
-
-
 ## Builder API's (trait definitions)
 Traits are defined for each of the TypeDescriptor types. For definitions, refer to the Rust definitions in: [crates/coordinator-zomes/apis/type_desc_coord_api/src/builder.rs](https://github.com/evomimic/map-proto1/blob/proto_dev/crates/coordinator-zomes/apis/type_desc_coord_api/src/builder.rs)
 
 
-
-
-
-`build` -- applies the changes staged in a `HolonDescriptorBuilder` (sub-)hierarchy. It is during the build process that semantic version numbers are derived based on the set of changes accumulated prior to the build. For this reason, builds are applied bottoms-up.
+`build` -- applies the changes staged in a `DescriptorBuilder` (sub-)hierarchy. It is during the build process that semantic version numbers are derived based on the set of changes accumulated prior to the build. For this reason, builds are applied bottoms-up.
 
 `cancel` -- abandons the changes for a version. 
 
@@ -133,7 +116,21 @@ Traits are defined for each of the TypeDescriptor types. For definitions, refer 
 ## Deriving Identifiers and Semantic Version Numbers
 The following diagram shows how a Builder's `build` function determines `tid`, _oid_, and `version`:
 
-[Type Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/7a956845dcce290625750948217b1cdf8dac2ee3/images/BuilderStateMachine.png)
+![Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/7a956845dcce290625750948217b1cdf8dac2ee3/images/BuilderStateMachine.png)
+
+When a Metaspace steward submits a set of changes for a DescriptorBuilder, it's calculates the tid, oid, and semantic version as shown in the following diagram.
+
+![Descriptor Builder State Machine](https://github.com/evomimic/map-proto1/blob/7a956845dcce290625750948217b1cdf8dac2ee3/images/BuilderStateMachine.png)
+
+Within each Metaspace branch, versions are chained in a linear linked list and each component of the semantic version number is incremented monotonically. Because stewards are allowed to operate concurrently, more than one agent could attempt to contribute the next version. The method for handling these conflicts is described below. 
+
+### Build Top Down
+As specified in the [Metaspace Ontology](https://github.com/evomimic/map-proto1/tree/main/ontology), some descriptors may contain other descriptors. For example, `HolonDescriptors` contain `CompositeDescriptors` which contain `DependentTypeDescriptors`. These relationships can be thought of as a forming a hierarchy. Updates are applied from the root down (HolonTypeDescriptor) down. 
+To edit a HolonTypeDescriptor, first derive a new HolonTypeDescriptorBuilder. To update a leaf descriptor (e.g., changing the attributes of a `PropertyDescriptor`, a new version of that descriptor must be created. A new version of its parent must also be created that references the new leaf. This process is followed transitively to the root of the hierarchy. To avoid version proliferation, sets of changes can be grouped together into a `CommitBundle`. All of the changes within a single `CommitBundle` are applied atomically -- i.e., either all changes are committed or none are.
+
+## Conflict Resolution
+
+
 
 
 ## Usage of the Persistence Tier
