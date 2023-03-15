@@ -65,5 +65,11 @@ The proposed structured was derived from the following packaging principles:
 1. Each _coordinator zome_ is typically fairly strongly coupled with a particular _integrity zome_, so the path to that _integrity zome_ should be fairly stable.
 1. Clean separation of interfaces from implementation is an essential aspect of multiple design patterns (e.g., Strategy, Decorator, Chain of Responsibility). To avoid inadvertent dependencies on implementation code, separate crates are required for api vs. implementation.
 
+# Dependencies
+The proposed structure provides a clean separation of interfaces (traits) and implementations. Factories (based on either the Abstract Factory Pattern or Factory Method Pattern) are used to instantiate implementations for traits.
+
+The following diagram illustrates the allowable dependencies. Strict adherence to the dependencies shown is essential to avoid circular dependencies.
+
+![Rust Module Dependencies](https://github.com/evomimic/map-proto1/blob/6909658b3d98bf986ee46a95e52e5342db781aa7/images/RustModuleDependencies.png) 
 
 
