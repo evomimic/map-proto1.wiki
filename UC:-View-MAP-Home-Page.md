@@ -27,6 +27,8 @@ MAP Home Page:
 
 # Implementation Notes
 
+* The list of available holon types displayed in Holon Types list can be retrieved via the get_all_holontypes action. Eventually, this should return a paginated collection, but for now the full list of HolonTypes will be returned. Assume full HolonDescriptors (i.e., with properties, actions and relationships) are being returned in the collection.  
+
 * The actions hierarchy for the Canvas Tool Bar is shown in the following figure:
 
 ![](https://github.com/evomimic/map-proto1/blob/0651866b34956d79c7a08266bb87d88465000455/images/CanasToolBar-Proto1.png)
