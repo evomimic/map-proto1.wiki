@@ -1,8 +1,11 @@
 This is a placeholder for now. I strongly suspect we will discover a need for some sort of _Holon Reference Model_ in L0. But don't intend to do any detailed design or implementation work until the specific nature of that need surfaces. 
 
-By _Holon Reference Model_ I mean a way for describing relationships between holons. So, in one sense, the design of _Holon Relationships_ constitutes an _Holon Reference Model_ and perhaps that is all we really need for L0. 
+By _Holon Reference Model_ I mean a way for one holon to reference another (analogous to a foreign key in relational databases). Note that this is a more primitive concept than _Holon Relationships_ that support many-to-many cardinalities and additional meta-data.
 
-This topic can be motivated via an example. Issue #2 discusses independent property type descriptors that can be used in multiple HolonDescriptor properties. If they are to be shared, they need to be separately stored and _**referenced**_ from multiple HolonDescriptor properties. 
+# Example: Shared Property Descriptors
+An example of the need for holon references concerns shared vs. dedicated PropertyDescriptors.
+
+vated via an example. Issue #2 discusses independent property type descriptors that can be used in multiple HolonDescriptor properties. If they are to be shared, they need to be separately stored and _**referenced**_ from multiple HolonDescriptor properties. 
 
 How should we represent such references?
 
