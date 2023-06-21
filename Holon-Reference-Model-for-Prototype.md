@@ -21,7 +21,7 @@ pub struct HolonReference {
 
 But `ActionHash` is only intelligible as an identifier within a DHT. So if a reference is simply an `ActionHash`, we can only reference types defined in the same DHT as the referrer. 
 
-### Reference as Id + NameSpaceId
+### Reference as `Id + NameSpaceId`
 ```
 pub struct HolonReference {
      id: ActionHash,
