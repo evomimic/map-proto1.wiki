@@ -1,4 +1,4 @@
-The need to express references to another object arises in multiple guises within the MAP. Holon Relationships are one obvious example. But because they can vary in cardinality (e.g., 1:1, 1:n, n:m), they are more general what I mean by Object References.
+The need to express references to another object arises in multiple guises within the MAP. Holon Relationships are one obvious example. But because they can vary in cardinality (e.g., 1:1, 1:n, n:m), they are more general than what I mean by Object References.
 
 A better example might be _property type descriptors_. If they are to be shared, they need to be separately stored and referenced from multiple HolonDescriptor properties.
 
