@@ -13,7 +13,7 @@ pub struct HolonReference {
      id: ActionHash,
 }
 ```
-But ActionHash is only intelligible as an identifier within a DHT. So if a reference is simply an ActionHash, we can only reference types defined in the same DHT as the referrer.
+But `ActionHash` is only intelligible as an identifier within a DHT. So if a reference is simply an `ActionHash`, we can only reference types defined in the same DHT as the referrer.
 
 **_Reference as Id + NameSpaceId_**
 
@@ -27,9 +27,9 @@ The NamespaceId could, perhaps by the applicationId of the DHT containing the de
 
 **_Versioned References_**
 
-ActionHash is the identity that corresponds to a specific version of an entry. What if new versions have been created? Might we want to update the reference to refer to a new version of this entry? Must this decision always be mediated by human intervention, or are there circumstances where we might want to automatically update the reference to a new version. This could specified via a VersionUpdate policy.
+`ActionHash` is the identity that corresponds to a specific version of an entry. What if new versions have been created? Might we want to update the reference to refer to a new version of this entry? Must this decision always be mediated by human intervention, or are there circumstances where we might want to automatically update the reference to a new version. This could specified via a version update policy.
 
-It may make sense to store the EntryId as part of the HolonReference type and also some sort of PolicyId that specifies the update policy.
+It may make sense to store the `EntryId` as part of the `HolonReference` type and also way to specify the update policy. For now we can make the version update policy a simple enum.
 
 ```
 pub struct HolonReference {
@@ -44,3 +44,8 @@ pub enum VersionUpdatePolicy {
      AutoUpdate_Non_Breaking,
 }
 ```
+**_Typed References_**
+
+Since all independent objects are stored as holons in the MAP, the generic HolonReference type defined above can suffice to refer to _any_ type of object. This is very simple and flexible, but could lead to various kinds of errors. For example, when referring to a shared PropertyDescriptor via HolonReference, what if the type of the referenced holon is not PropertyDescriptor. These problems are similar to the issues encountered with dynamically typed vs. statically type programming languages. The advantage of statically types languages is that they can detect errors of this type at compile time vs. run-time. However, given the dynamic nature of the MAP, compile-time checking is not really an option. We_could_ define typed references and then check for type compatibility upon assignment by retrieving the referenced object and comparing its type, but this adds complexity and overhead to the updating transaction. A better option may be to defer such checking to validation functions. This approach favors the optimistic assumption that most of the time, the correct assignment happens.
+
+Thus... for now, we will adopt the approach of just defining a single generic HolonReference type with type checking deferred to validation functions.
