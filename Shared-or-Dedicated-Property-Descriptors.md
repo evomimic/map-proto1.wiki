@@ -7,7 +7,7 @@ It makes sense for at least some, but certainly not all, property type descripto
 
 This means that retrieval of shared property type descriptors needs to be performed on the server side. There is design freedom with respect to when this retrieval happens. Since retrieval of property type descriptors is expected to be far more frequent than updates, it makes sense to cache shared descriptors in the HolonDescriptors that reference them. Propagation of updates can then happen as a background process when/if descriptors are changed. However, this adds substantial complexity -- much of which can be abstracted into a shared publish/subscribe infrastructure. But we don't have that infrastructure currently.
 
-For now, the simplest path forward is to just support _dedicated property descriptors_ and add _independent (shared) property descriptors_ as a future enhancement.
+For now, the simplest path forward is to just support _dedicated property descriptors_ and add _independent (shared) property descriptors_ as a future enhancement. However, it should be transparent whether a property_descriptor is shared or dedicated. 
 
 ### Proposed Solution (Near Term)
-* All property descriptors will be _**dedicated**_ (i.e., owned by a single HolonDescriptor).
+* All property descriptors will be _**dedicated**_ (i.e., owned by a single HolonDescriptor). 
