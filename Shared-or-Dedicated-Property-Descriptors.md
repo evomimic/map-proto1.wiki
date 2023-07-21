@@ -11,8 +11,9 @@ For now, the simplest path forward is to just support _dedicated property descri
 
 ### Proposed Solution (Near Term)
 * All property descriptors will be _**dedicated**_ (i.e., owned by a single HolonDescriptor). 
-
+````
 pub struct PropertyDescriptor {
     pub header: TypeHeader,
-    pub details: PropertyDescriptorDetails,
+    details: PropertyDescriptorDetails, 
 }
+````
