@@ -45,8 +45,9 @@ Each metaspace has its own DHT and associated agents. Agents have one of the fol
 
 # MAP Descriptors Data Model
 
-![image](https://github.com/evomimic/map-proto1/assets/17620758/f2701fa3-4434-4e43-8f8b-65b41715f27b)
+![image](https://github.com/evomimic/map-proto1/assets/17620758/3deeea8e-acb2-4f1d-89f3-381c56eaebce)
 
+Holochain `EntryTypes` within the `map-descriptors` package are depicted in orange boxes. Holochain `LinkTypes` are shown in blue text.
 
 ## CUD Operations
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the adoption and enforcement of the **_version-on-update_** principle. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below). 
