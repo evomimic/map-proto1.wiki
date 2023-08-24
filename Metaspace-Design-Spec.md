@@ -2,12 +2,14 @@
 
 The intent of this document is to specify the design of the **_Metaspace_** component of the MAP architecture to sufficient detail to drive implementation. 
 
+
 A Metaspace consists of:
 * a set of `branches` for managing evolution of `TypeDescriptors`
 * an **_ontology_** for defining `TypeDescriptors` (i.e., a meta-ontology)
 * a set of _**agents**_, some of whom have a _stewardship role_ with respect to the Metaspace
 * a set of _**services**_ for managing and querying the `TypeDescriptors` in the Metaspace
 * a set of _**governance rules**_ that define the protocols, values and norms for managing the Metaspace. Some of these rules may be parameterized by metaspace level `settings`.
+
 
 # Metaspace Governance
 
@@ -40,6 +42,10 @@ Each metaspace has its own DHT and associated agents. Agents have one of the fol
 
 * steward -- can read existing versions, create new versions, and resolve conflicts between versions of `TypeDescriptors`
 * reader -- can only read, but not create or update, metaspace information
+
+# MAP Descriptors Data Model
+
+![image](https://github.com/evomimic/map-proto1/assets/17620758/f2701fa3-4434-4e43-8f8b-65b41715f27b)
 
 
 ## CUD Operations
