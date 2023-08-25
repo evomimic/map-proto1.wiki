@@ -25,6 +25,9 @@
 
 ## Alternate Flows
 
+### Alternate Flow: Add Property
+This alternate flow is followed when the Human Agent has selected the 'Add Property' option for either a HolonDescriptor or one of the Composite properties it contains.
+
 ## Wireframes
 
 ### Holon Type Node Visualizer
