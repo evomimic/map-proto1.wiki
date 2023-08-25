@@ -106,9 +106,9 @@ Traits are defined for each of the TypeDescriptor types. For definitions, refer 
   
 
 ### Functions provided by HolonDescriptorBuilder trait 
-`createHolonDescriptor(branch_id): TypeDescriptorBuilder`  -- creates a new (empty) `HolonDescriptorBuilder`, on the specified branch. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number (0.0.1) is assigned.
+`newHolonDescriptor(branch_id)-> TypeDescriptorBuilder`  -- creates a new (empty) `HolonDescriptorBuilder`, on the specified branch. When committed, a new `tid` is generated for the new TypeDescriptor and its initial version number (0.0.1) is assigned.
 
-`cloneHolonDescriptor(descriptor:HolonTypeDescriptor)`  -- creates a new `HolonDescriptorBuilder` on the specified branch within the specified metaspace from an existing version of a `HolonDescriptor`. The new `HolonDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `HolonDescriptor` from which it was cloned. Note that cloning does a deep copy.
+`cloneHolonDescriptor(from:HolonTypeDescriptor)-> TypeDescriptorBuilder`  -- creates a new `HolonDescriptorBuilder` on the specified branch within the specified metaspace from an existing version of a `HolonDescriptor`. The new `HolonDescriptorBuilder` will have its own `tid` and version history. It retains no relationship to the `HolonDescriptor` from which it was cloned. Note that cloning does a deep copy.
 
 `deriveHolonDescriptor(branch_id, descriptor:HolonTypeDescriptor)` ...creates a new `HolonDescriptorBuilder` on the specified branch within the specified metaspace from an existing `HolonDescriptor`. The HolonDescriptorBuilder retains a reference to the version it was derived from (referred to as its _predecessor_). It retains  the same `tid` as its predecessor but is assigned a new semantic version. Note that `derive` does not (immediately) create Builders for its children. So, for example, upon `derive` of a HolonDescriptor version, the HolonDescriptorBuilder will still reference the child `properties` CompositeTypeDescriptor and `identifing_properties` list.
  
