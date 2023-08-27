@@ -12,7 +12,7 @@
 
 ## Main Flow
 1. This use case starts when a Human Agent selects _Create Holon_ from the MAP Home Page.
-2. The system responds by presenting a Holon Type Node Visualizer that displays the various (meta-)properties of MAP Holon Type Descriptors. It also provides the capability for the Human Agent to create one or more Property Types for this new Holon Type. 
+2. The system responds by presenting a Holon Node Visualizer that displays the various (meta-)properties of MAP Holon Type Descriptors. It also provides the capability for the Human Agent to create one or more Property Types for this new Holon Type. 
 3. The agent supplies values for the specified meta-properties and selects Add Property.
 4. The system presents an Add Property dialog that prompts the agent to select a Property Type for the new property. (For the initial prototype slice the only property type available is <string>.)
 4. The agent selects the desired property type.
