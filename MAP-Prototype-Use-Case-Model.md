@@ -11,4 +11,4 @@ The following diagram describes the use cases offered by MAP Prototype 1. Each u
 
 ![image](https://github.com/evomimic/map-proto1/assets/17620758/8c3ba335-94a9-45c5-b2c4-4824d7370d6a)
 
-Use cases are written from the perspective of a generic Human Agent actor describing only what is visible to the actor, not internal processes.  
+Use cases are written from the perspective of a generic Human Agent actor describing only what is visible to the actor, not internal processes. The blue numbers annotating use cases depict the implementation sequence.
