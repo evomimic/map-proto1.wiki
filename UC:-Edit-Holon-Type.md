@@ -13,7 +13,7 @@ The staged Holon Type will either have been discarded or committed to persistent
 
 ## Main Flow
 1. This use case starts when included by its including use case. 
-1. The system responds by presenting a _Holon Type Node Visualizer_ that displays the various (meta-)properties of MAP Holon Type Descriptors in an editable representation. In this view, the Steward may enter/update values for the editable meta-properties (e.g., type_name, description). Additionally, the system offers the following _actions_:
+1. The system responds by presenting a _Holon Type Node Visualizer_ that displays the various (meta-)properties of MAP Holon Type Descriptors in an editable representation. In this view, the Steward may enter/update values for the editable meta-properties (e.g., type_name, description). If the current state of Holon Type definition includes one or more steward-defined properties, they are displayed in the properties box with an indication (e.g., via a check box) as to whether they are currently selected or not. Additionally, the system offers the following _actions_:
 
      * _Cancel_ the editing operation
      * _Submit_ the Holon Type to create / update in the persistent store
@@ -23,15 +23,14 @@ The staged Holon Type will either have been discarded or committed to persistent
          * Add Boolean Property Type
          * Add Integer Property Type  
          * Add Composite Property Type
-     * _Select Properties_ -- this action is only active if the Holon Type has at least one existing property. It allows the steward to select one or more of them. 
+     * _Edit Property_ -- this action is only available if the Holon Type has exactly one existing property selected. 
+     * _Remove Selected Properties_ -- this action is only available if the Holon Type has one or more existing properties selected.
 1. The _Steward_ (possibly) edits one or more of the meta-properties and selects one of the offered actions. If the _Steward_ selects:
      * _Cancel_, the edits/create are abandoned, the Edit Holon Type visualizer is dismissed, and this use case ends.
      * _Submit_, follow _Alternate Flow: Submit Holon Type_. 
      * _Add Property_, follow _Alternate Flow: Add Property_. 
-     * _Select a Property_ -- the System responds by activating the _Edit Property_ and _Remove Selected Properties_ buttons
-     * select _Edit Property_ for an existing steward-defined property [Issue #9](https://github.com/evomimic/map-proto1/issues/9)
-     * select _Cancel_ [Issue #8](https://github.com/evomimic/map-proto1/issues/8)
-     * select _Submit_ [Issue #8](https://github.com/evomimic/map-proto1/issues/8)
+     * _Edit Property_, follow _Alternate Flow: Edit Steward-Defined Property_
+     * _Remove Selected Properties_, follow _Alternate Flow: Remove Selected Properties_.
 1. If the _Steward_:
      * supplies a value for a meta-property, the system stages that value and the _Main Flow_ resumes at Step 3. 
      * selects _Add Property_, follow _Alternate Flow: Add Steward-Defined Property_. 
@@ -51,10 +50,10 @@ This flow is followed when the _Steward_ selects the _Add Property_ option from 
 5. The system presents a Composite Property Visualizer for the specified _Property Type_ that prompts the _Steward_ to provide values for the header and details properties for the selected BaseType associated with the selected Property Type.
 6. The _Steward_ supplies values that characterize that Property and hits `Submit`.
 7. The system adds the property to the definition of the Holon Type being staged, and displays it in the Properties area of the Holon Type Visualizer. 
-8. Resume the _Main Flow_ at Step 3. 
+8. Resume the _Main Flow_ at Step 2. 
 
-### Alternate Flow: Remove Steward-Defined Property [Issue #9](https://github.com/evomimic/map-proto1/issues/9)
-This flow is followed when the _Steward_ selects _Remove Property_ for an existing steward-defined property.
+### Alternate Flow: Remove Selected Properties
+This flow is followed when the _Steward_ selects one or more existing properties and then selects the _Remove Selected Properties_ action. 
 
 ### Alternate Flow: Edit Steward-Defined Property [Issue #9](https://github.com/evomimic/map-proto1/issues/9) 
 
@@ -72,9 +71,6 @@ Initial Holon Type Descriptor Node Visualizer -- no support for steward-defined 
 
 ## Issues
 
-* [Issue #8: Code & Test Use Case: Edit Holon Type - w/o steward-defined properties](https://github.com/evomimic/map-proto1/issues/8) -- covers the initial implementation of this use case (without any support for steward-defined properties.
-
-* [Issue #9: Code & Test: add steward-defined properties to UC: Edit Holon Type](https://github.com/evomimic/map-proto1/issues/9) -- extends the initial implementation to include support for adding, removing and editing steward defined properties
 
 # Implementation Notes
 
