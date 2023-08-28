@@ -1,6 +1,6 @@
-**Description:** This use case enables a Human Agent to describe and create a new Holon Type.
+**Description:** This use case enables a Metaspace Steward to describe and create a new Holon Type.
 
-**Actor:** Human Agent
+**Actor:** Metaspace Steward
 
 **Preconditions:**
 
@@ -11,5 +11,8 @@
 **Assumptions:**
 
 ## Main Flow
+
+1. This use case starts when included by its including use case.
+2. The system responds by staging a new HolonType for editing and then including [UC: Edit Holon Type](https://github.com/evomimic/map-proto1/wiki/UC%3A-Edit-Holon-Type/_edit).
 
 ## Alternate Flows
