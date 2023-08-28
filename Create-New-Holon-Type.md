@@ -1,1 +1,1 @@
-separate use case
+the system stages a new Holon Type for editing and then includes [UC: Edit Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Holon-Type). separate use case
