@@ -1,1 +1,15 @@
-the system stages a new Holon Type for editing and then includes [UC: Edit Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Holon-Type). separate use case
+**Description:** This use case enables a Human Agent to describe and create a new Holon Type.
+
+**Actor:** Human Agent
+
+**Preconditions:**
+
+* Human Agent has specified a request to Create a New Holon Type from the MAP Home Page
+
+**Post-conditions:**
+
+**Assumptions:**
+
+## Main Flow
+
+## Alternate Flows
