@@ -1,4 +1,4 @@
-**Description:** This abstract use case enables a Metaspace Steward to edit a Holon Type that has been staged for editing. The Holon Type could either be a new (i.e., not yet created Holon Type) or an already created Holon Type. The use case allows the steward to edit meta-properties, and adding, edit or removing steward-defined properties. In the future, capabilities will be added that allow steward-defined actions to be added or removed from this Holon Type. At the conclusion of this use case the staged Holon Type will either be discarded or committed to persistent storage. 
+**Description:** This abstract use case enables a Metaspace Steward to edit a Holon Type that has been staged for editing. The Holon Type could either be a new (i.e., not yet created Holon Type) or an already created Holon Type. The use case allows the steward to edit meta-properties, and add, edit or remove steward-defined properties. In the future, capabilities will be added that allow steward-defined actions to be added or removed from this Holon Type. At the conclusion of this use case the staged Holon Type will either be discarded or committed to persistent storage. 
 
 **Actor:** Metaspace Steward
 
@@ -28,7 +28,7 @@ The staged Holon Type will either have been discarded or committed to persistent
 1. The _Steward_ (possibly) edits one or more of the meta-properties and selects one of the offered actions. If the _Steward_ selects:
      * _Cancel_, the edits/create are abandoned, the Edit Holon Type visualizer is dismissed, and this use case ends.
      * _Submit_, follow _Alternate Flow: Submit Holon Type_. 
-     * _Add Property_, follow _Alternate Flow: Add Property_. 
+     * _Add Boolean Property_, _Add_Integer_Property_, or _Add_String_Property_, then follow _Alternate Flow: Add String, Integer or Boolean Property_. 
      * _Edit Property_, follow _Alternate Flow: Edit Steward-Defined Property_
      * _Remove Selected Properties_, follow _Alternate Flow: Remove Selected Properties_.
 1. If the _Steward_:
@@ -45,9 +45,9 @@ The staged Holon Type will either have been discarded or committed to persistent
 ### Alternate Flow: Add String, Integer or Boolean Property 
 This flow is followed when the _Steward_ selects the _Add Boolean Property_, _Add_Integer_Property_, or _Add_String_Property_ option from within an _Edit Holon Node Visualizer_ page or an _Edit Composite Visualizer_ page. 
 
-5. The system presents a Composite Property Visualizer for the specified _Property Type_ that prompts the _Steward_ to provide values for the header and details properties for the selected BaseType associated with the selected Property Type.
+5. The system presents a _Composite Property Visualizer_ for the specified _Property Type_ that prompts the _Steward_ to provide values for the header and details properties for the selected BaseType.
 6. The _Steward_ supplies values that characterize that Property and hits `Submit`.
-7. The system adds the property to the definition of the Holon Type being staged, and displays it in the Properties area of the Holon Type Visualizer. 
+7. The system adds the property to the definition of the Holon Type or Composite Property Type being staged, and displays it in the Properties area of the Holon Type Visualizer. 
 8. Resume the _Main Flow_ at Step 2. 
 
 ### Alternate Flow: Remove Selected Properties
