@@ -42,7 +42,7 @@ It may make sense to store the `EntryId` as part of the `HolonReference` type an
 pub struct HolonReference {
      id: ActionHash,
      namespace: NamespaceId,
-     entry_Id: EntryId,
+     tid: ActionHash, // the ActionHash of the original version of this Type 
      version_update_policy: VersionUpdatePolicy,
 }
 
