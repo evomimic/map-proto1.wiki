@@ -1,4 +1,4 @@
-**Description:** This abstract use case enables a Metaspace Steward to edit a Holon Type that has been staged for editing. This includes updating its meta-properties, and adding or removing steward-defined properties. In the future, capabilities will be added that allow steward-defined actions to be added or removed from this Holon Type. At the conclusion of this use case the staged Holon Type will either be discarded or committed to persistent storage. 
+**Description:** This abstract use case enables a Metaspace Steward to edit a Holon Type that has been staged for editing. The Holon Type could either be a new (i.e., not yet created Holon Type) or an already created Holon Type. The use case allows the steward to edit meta-properties, and adding, edit or removing steward-defined properties. In the future, capabilities will be added that allow steward-defined actions to be added or removed from this Holon Type. At the conclusion of this use case the staged Holon Type will either be discarded or committed to persistent storage. 
 
 **Actor:** Metaspace Steward
 
