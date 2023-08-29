@@ -42,11 +42,9 @@ The staged Holon Type will either have been discarded or committed to persistent
 
 ## Alternate Flows
 
-### Alternate Flow: Add Property 
-This flow is followed when the _Steward_ selects the _Add Property_ option from within an _Edit Holon Node Visualizer_ page or an _Edit Composite Visualizer_ page
+### Alternate Flow: Add String, Integer or Boolean Property 
+This flow is followed when the _Steward_ selects the _Add Boolean Property_, _Add_Integer_Property_, or _Add_String_Property_ option from within an _Edit Holon Node Visualizer_ page or an _Edit Composite Visualizer_ page. 
 
-1. The system presents a set of type-specific AddPropertyType actions as shown in the _Edit Holon Type with Add Property Selection_ wireframe.
-1. The _Steward_ selects the desired BaseType.
 5. The system presents a Composite Property Visualizer for the specified _Property Type_ that prompts the _Steward_ to provide values for the header and details properties for the selected BaseType associated with the selected Property Type.
 6. The _Steward_ supplies values that characterize that Property and hits `Submit`.
 7. The system adds the property to the definition of the Holon Type being staged, and displays it in the Properties area of the Holon Type Visualizer. 
@@ -56,8 +54,14 @@ This flow is followed when the _Steward_ selects the _Add Property_ option from 
 This flow is followed when the _Steward_ selects one or more existing properties and then selects the _Remove Selected Properties_ action. 
 
 ### Alternate Flow: Edit Steward-Defined Property [Issue #9](https://github.com/evomimic/map-proto1/issues/9) 
+TBD
 
-### Alternate Flow: Cancel Edit [Issue #8](https://github.com/evomimic/map-proto1/issues/8)
+### Alternate Flow: Submit Holon Type
+TBD
+
+### Alternate Flow: Edit Property
+TBD
+
 
 ## Wireframes
 
