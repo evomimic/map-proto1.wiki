@@ -19,16 +19,12 @@ The staged Holon Type will either have been discarded or committed to persistent
      * _Submit_ the Holon Type to create / update in the persistent store
      * _Update meta-property Values_ (e.g., to set or change the Holon Type Name and Description). 
      * _Add Property_ -- consists of the following group of actions:
-         * Add String Property Type
-         * Add Boolean Property Type
-         * Add Integer Property Type  
-         * Add Composite Property Type
      * _Edit Property_ -- this action is only available if the Holon Type has exactly one existing property selected. 
      * _Remove Selected Properties_ -- this action is only available if the Holon Type has one or more existing properties selected.
 1. The _Steward_ (possibly) edits one or more of the meta-properties and selects one of the offered actions. If the _Steward_ selects:
      * _Cancel_, the edits/create are abandoned, the Edit Holon Type visualizer is dismissed, and this use case ends.
      * _Submit_, follow _Alternate Flow: Submit Holon Type_. 
-     * _Add Boolean Property_, _Add_Integer_Property_, or _Add_String_Property_, then follow _Alternate Flow: Add String, Integer or Boolean Property_. 
+     * _Add Property_, then follow _Alternate Flow: Add Property_. 
      * _Edit Property_, follow _Alternate Flow: Edit Steward-Defined Property_
      * _Remove Selected Properties_, follow _Alternate Flow: Remove Selected Properties_.
 1. If the _Steward_:
@@ -42,9 +38,11 @@ The staged Holon Type will either have been discarded or committed to persistent
 
 ## Alternate Flows
 
-### Alternate Flow: Add String, Integer or Boolean Property 
-This flow is followed when the _Steward_ selects the _Add Boolean Property_, _Add_Integer_Property_, or _Add_String_Property_ option from within an _Edit Holon Node Visualizer_ page or an _Edit Composite Visualizer_ page. 
-
+### Alternate Flow: Add Property 
+This flow is followed when the _Steward_ selects the _Add Property_ action from within an _Edit Holon Node Visualizer_ page or an _Edit Composite Visualizer_ page. 
+1. The system presents the _Add Property Dialog_ that prompts the steward to provide the property_name and then indicate whether they want to define a *new* _Property Type_ or select an **existing** _Property Type_ for this property.
+1. The _Steward_ enters a property_name and selects either _Define New Property Type_ or _Select Existing Property Type_ option.
+1. If the Steward selected the _Define New Property Type_, follow _Alternate Flow: Define New Property Type_
 5. The system presents a _Composite Property Visualizer_ for the specified _Property Type_ that prompts the _Steward_ to provide values for the header and details properties for the selected BaseType.
 6. The _Steward_ supplies values that characterize that Property and hits `Submit`.
 7. The system adds the property to the definition of the Holon Type or Composite Property Type being staged, and displays it in the Properties area of the Holon Type Visualizer. 
