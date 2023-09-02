@@ -14,15 +14,10 @@ The Property Type will either have been discarded or committed to persistent sto
 
 ## Main Flow
 1. This use case starts when a Metaspace Steward selects _Define a New Property Type_ from the _MAP Home Page_.
-1. The system responds by presenting a _Define New Property Type Dialog_ that prompts the Steward to provide values for `type_name` and `description`, and to select a `base type` from the list of available Base Types. The dialog offers `Continue` and `Cancel` actions.
-1. The _Steward_ supplies the requested values and selects an action. If the _Steward_ selected `Cancel`, the supplied values are ignored, the dialog is dismissed, and this use case ends. If the Steward selected `Continue` and a base type of _Composite_, include UC: Edit Composite Property Type. Otherwise, include UC: Edit Scalar Property Type
-1. If the _Steward_:
-     * supplies a value for a meta-property, the system stages that value and the _Main Flow_ resumes at Step 3. 
-     * selects _Add Property_, follow _Alternate Flow: Add Steward-Defined Property_. 
-     * selects _Remove Property_, follow _Alternate Flow: Remove Steward-Defined Property_.
-     * selects _Edit Property_, follow _Alternate Flow: Edit Steward-Defined Property_.
-     * selects _Cancel_, follow _Alternate Flow: Cancel Edit_
-     * selects _Submit_, the system requests that the staged Holon Type version be committed to the persistent store and responds to the Steward with the message that their request has been submitted.   
+1. The system responds by presenting a _Define New Property Type Dialog_ that prompts the Steward to provide values for _type_name_ and _description_, and to select a _base type_ from the list of available Base Types. The dialog offers `Continue` and `Cancel` actions.
+1. The _Steward_ supplies the requested values and selects an action. 
+1. If the _Steward_ selected `Cancel`, the supplied values are ignored, the dialog is dismissed, and this use case ends. If the _Steward_ selected `Continue` and a base type of _Composite_, include UC: Edit Composite Property Type. Otherwise, include UC: Edit Scalar Property Type
+  
 1. The Steward acknowledge the confirmation and this use case ends.
 
 ## Alternate Flows
