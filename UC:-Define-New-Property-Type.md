@@ -12,6 +12,9 @@ The Property Type will either have been discarded or committed to persistent sto
 
 **Assumptions:**
 
+![image](https://github.com/evomimic/map-proto1/assets/17620758/7ddadbc0-fde0-434c-8e9d-47b85385fbaa)
+
+
 ## Main Flow
 1. This use case starts when a _Metaspace Steward_ selects _Define a New Property Type_ from the _MAP Home Page_.
 1. The system responds by presenting a _Define New Property Type Dialog_ that prompts the Steward to provide values for _type_name_ and _description_, and to select a _base type_ from the list of available Base Types. The dialog offers `Continue` and `Cancel` actions.
