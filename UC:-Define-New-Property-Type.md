@@ -20,7 +20,7 @@ The Property Type will either have been discarded or committed to persistent sto
 1. The system responds by presenting a _Define New Property Type Dialog_ that prompts the Steward to provide values for _type_name_ and _description_, and to select a _base type_ from the list of available Base Types. The dialog offers `Continue` and `Cancel` actions.
 1. The _Steward_ supplies the requested values and selects an action. 
 1. If the _Steward_ selected `Cancel`, any supplied values are ignored, the dialog is dismissed, and this use case ends. If the _Steward_ selected `Continue` and a base type of _Composite_, include [UC: Edit Composite Property Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Composite-Property-Type). Otherwise, include [UC: Edit Scalar Property Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Scalar-Property-Type)
-1. This flow resumes when the _Steward_ has selected _Submit_ from the Property Type editor. The system persists a version (perhaps the initial version) of the Property Type and presents a Confirmation Dialog.
+1. This flow resumes when the _Steward_ has selected _Submit_ from the Property Type editor. The system persists the initial version of the Property Type and presents a Confirmation Dialog.
 1. The _Steward_ acknowledges the Confirmation Dialog.
 1. The dialog is dismissed and this use case ends.
 
