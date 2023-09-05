@@ -3,7 +3,10 @@
 [Prototype Code Structure](https://github.com/evomimic/map-proto1/wiki/Prototype-Repository-Code-Structure)
 
 [MAP Prototype Use Case Model](https://github.com/evomimic/map-proto1/wiki/MAP-Prototype-Use-Case-Model)    
-* [UC: View MAP Home Page](https://github.com/evomimic/map-proto1/wiki/UC:-View-MAP-Home-Page)    
+* [UC: View MAP Home Page](https://github.com/evomimic/map-proto1/wiki/UC:-View-MAP-Home-Page)  
+* [UC: Define New Property Type](https://github.com/evomimic/map-proto1/wiki/UC:-Define-New-Property-Type)* 
+* [UC: Edit Scalar Property Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Scalar-Property-Type)  
+* [UC: Edit Composite Property Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Composite-Property-Type)  
 * [UC: Select and View Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Select-and-View-Holon-Type) 
 * [UC: Create Holon Type](https://github.com/evomimic/map-proto1/wiki/Create-New-Holon-Type)  
 * [UC: Edit Holon Type](https://github.com/evomimic/map-proto1/wiki/UC:-Edit-Holon-Type)    
