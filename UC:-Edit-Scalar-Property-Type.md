@@ -1,4 +1,4 @@
-**Description:** This abstract use case enables a _Metaspace Steward_ to edit and persistently store a Scalar Property Type. The Property Type may or may not already exist. At the conclusion of this use case, a new (perhaps first) version of Scalar Property Type will have been persisted.
+**Description:** This abstract use case enables a _Metaspace Steward_ to edit the attributes of Scalar Property Type. The Property Type may or may not already exist. At the conclusion of this use case, the _Metaspace Steward_ will have submitted the edited Property Type for persistent storage. Responsibility for actually performing the storage operation is lies with the including use case.
 
 **Actor:** _Metaspace Steward_
 
@@ -8,7 +8,7 @@
 
 **Post-conditions:**
 
-The Property Type will either have been discarded or committed to persistent storage. 
+The _Metaspace Steward_ will have either `canceled` the edits or `submitted` the edited Property Type for storage. Responsibility for actually performing the storage operation is lies with the including use case. 
 
 **Assumptions:**
 
@@ -22,12 +22,10 @@ The Property Type will either have been discarded or committed to persistent sto
    * Submit 
    * Cancel
 1. The _Steward_ selects an action. 
-1. If the _Steward_ selected `Cancel`, any supplied values are ignored, the dialog is dismissed, and this use case ends. If the _Steward_ selected `Edit Header Attributes`, follow Alternate Flow: Edit Header Attributes. If the _Steward_ selected `Edit Type Details Attributes`, follow Alternate Flow: Edit Type Details Attributes. If the _Steward_ selected `Edit Header Attributes`,If the  and a base type of _Composite_, include UC: Edit Composite Property Type. Otherwise, include UC: Edit Scalar Property Type
+1. If the _Steward_ selected `Edit Header Attributes`, follow _Alternate Flow: Edit Header Attributes_. If the _Steward_ selected `Edit Type Details Attributes`, follow _Alternate Flow: Edit Type Details Attributes_. If the _Steward_ selected `Submit`, the flow is continued in the including use case. If the _Steward_ selected `Cancel`, any supplied values are ignored, the dialog is dismissed, and flow is continued in the including use case.
 
 
 ## Alternate Flows
-
- 
 
 ### Alternate Flow: Edit Header Attributes
 TBD
