@@ -52,20 +52,13 @@ This flow is followed when the _Steward_ has selected the _**Edit Type Details A
 
 ## Commands
 
-The following command object classes (structs that implement the `UndoableCommand` trait) need to offered via the WASM API for this use case:   
-     * `UpdateMetaPropertyValue` -- allows update of a single meta-property of a `HolonTypeDescriptor`.   
-     * `Cancel`   
-     * `Commit`   
+The following command object classes (structs that implement the `UndoableCommand` trait) need to be offered via the WASM API for this use case:   
+     * `UpdateTypeHeader` -- allows update of one or more meta-properties of a `TypeDescriptor`. 
+     * `UpdateTypeDetails` -- allows update of one or more of the type-specific properties of a `PropertyTypeDescriptor`. For example, the type-specific properties of `PropertyDescriptor` of `BaseType String `include `min_length` and `max_length`. The type-specific properties of a `PropertyDescriptor` of `BaseType I8` include `min_value` and `max_value`.
+     * `Cancel` -- discard the PropertyDescriptorBuilder and abandon the editing process
+     * `Commit` -- request that the accumulated edits for this PropertyDescriptor be persisted  
 
-_**Commands added by [Issue #9](https://github.com/evomimic/map-proto1/issues/9):**_   
-     * `AddProperty`   
-     * `UpdatePropertyAttributes`   
-     * `RemoveProperty`   
 
-_**Future Commands:**_   
-     * AddAction
-     * RemoveAction
-     * UpdateAction
 
 
 
