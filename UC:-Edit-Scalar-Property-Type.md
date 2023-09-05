@@ -1,4 +1,4 @@
-**Description:** This abstract use case enables a _Metaspace Steward_ to edit the attributes of Scalar Property Type. The Property Type may or may not already exist. At the conclusion of this use case, the _Metaspace Steward_ will have submitted the edited Property Type for persistent storage. Responsibility for actually performing the storage operation is lies with the including use case.
+**Description:** This abstract use case enables a _Metaspace Steward_ to edit the attributes of Scalar Property Type. The Property Type may or may not already exist. At the conclusion of this use case, the _Metaspace Steward_ will have either Canceled the edit of Submitted the edited Property Type for persistent storage. Responsibility for actually performing the storage operation is lies with the including use case.
 
 **Actor:** _Metaspace Steward_
 
@@ -28,14 +28,17 @@ The _Metaspace Steward_ will have either `canceled` the edits or `submitted` the
 ## Alternate Flows
 
 ### Alternate Flow: Edit Header Attributes
-TBD
+This flow is followed when the _Steward_ has selected the _**Edit Header Attributes**_ action.
+1. The system responds by putting the Header section of the _Scalar Property Type Editor_ into `edit Mode`. This places all header fields the _Steward_ is permitted to edit into an editable mode.
+1. The _Steward_ makes any desired edits and selects `Done`.
+1. The system restores the Header Section to `read-mode` and flow resumes at Step 2 of the Main Flow. 
+
 
 ### Alternate Flow: Edit Type Details Attributes
-TBD
-
-### Alternate Flow: Edit Property
-TBD
-
+This flow is followed when the _Steward_ has selected the _**Edit Type Details Attributes**_ action.
+1. The system responds by putting the _Type Details_ section of the _Scalar Property Type Editor_ into `edit-mode`. This places all type-specific property descriptor details the _Steward_ is permitted to edit into an editable mode.
+1. The _Steward_ makes any desired edits and selects `Done`.
+1. The system restores the Type Details Section to `read-mode` and flow resumes at Step 2 of the Main Flow. 
 
 ## Wireframes
 
