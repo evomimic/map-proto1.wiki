@@ -30,40 +30,14 @@ None.
 
 ## Wireframes
 
-### Edit Holon Type with Add Property Selection
-![image](https://github.com/evomimic/map-proto1/assets/17620758/a2ad36a0-ba26-40df-b19e-a73a7406ca00)
+### New Property Type Dialog
+![image](https://github.com/evomimic/map-proto1/assets/17620758/9c5318db-7694-4c9f-91c7-c7e20b7cba9b)
 
-
-### Holon Type Descriptor Node Visualizer [Issue #8](https://github.com/evomimic/map-proto1/issues/8)
-Initial Holon Type Descriptor Node Visualizer -- no support for steward-defined properties:
-![](https://github.com/evomimic/map-proto1/blob/135004df6dc431009f9256cbd76485890f36c331/images/HolonTypeDescriptorNodeVisualizer-simple.png)
+### Confirmation Dialog
+![image](https://github.com/evomimic/map-proto1/assets/17620758/b101c3ed-ee8a-4d7b-815a-899356696c7a)
 
 ## Issues
 
 
 # Implementation Notes
 
-## Commands
-
-The following command object classes (structs that implement the `UndoableCommand` trait) need to offered via the WASM API for this use case:   
-     * `UpdateMetaPropertyValue` -- allows update of a single meta-property of a `HolonTypeDescriptor`.   
-     * `Cancel`   
-     * `Commit`   
-
-_**Commands added by [Issue #9](https://github.com/evomimic/map-proto1/issues/9):**_   
-     * `AddProperty`   
-     * `UpdatePropertyAttributes`   
-     * `RemoveProperty`   
-
-_**Future Commands:**_   
-     * AddAction
-     * RemoveAction
-     * UpdateAction
-
-
-
-
-
-
-
-![image](https://github.com/evomimic/map-proto1/assets/17620758/ebce7fbf-a644-41a1-9feb-28a7167e02cc)
