@@ -29,7 +29,7 @@ The _Metaspace Steward_ will have either `canceled` the edits or `submitted` the
 
 ### Alternate Flow: Edit Header Attributes
 This flow is followed when the _Steward_ has selected the _**Edit Header Attributes**_ action.
-1. The system responds by putting the Header section of the _Scalar Property Type Editor_ into `edit Mode`. This places all header fields the _Steward_ is permitted to edit into an editable mode.
+1. The system responds by putting the Header section of the _Scalar Property Type Editor_ into `edit-mode`. This places all header fields the _Steward_ is permitted to edit into an editable representation.
 1. The _Steward_ makes any desired edits and selects `Done`.
 1. The system restores the Header Section to `read-mode` and flow resumes at Step 2 of the Main Flow. 
 
