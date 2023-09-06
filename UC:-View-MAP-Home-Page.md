@@ -17,7 +17,7 @@
 ## Wireframes
 MAP Home Page:
 
-![](https://github.com/evomimic/map-proto1/blob/6bcaccee4c967710865de9d501de96e3def3c873/images/MAPProto1HomePage.png)
+![image](https://github.com/evomimic/map-proto1/assets/17620758/f3b2b88a-f8ca-45b3-aeb8-aeed8278f1e8)
 
 ## Issues
 * [Issue #4: Code & Test UC: View MAP Home Page](https://github.com/evomimic/map-proto1/issues/4)
