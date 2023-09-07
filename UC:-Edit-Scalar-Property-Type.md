@@ -36,7 +36,7 @@ This flow is followed when the _Steward_ has selected the _**Edit Header Attribu
 
 ### Alternate Flow: Edit Type Details Attributes
 This flow is followed when the _Steward_ has selected the _**Edit Type Details Attributes**_ action.
-1. The system responds by putting the _Type Details_ section of the _Scalar Property Type Editor_ into `edit-mode`. This places all type-specific property descriptor details the _Steward_ is permitted to edit into an editable mode.
+1. The system responds by putting the _Type Details_ section of the _Scalar Property Type Editor_ into `edit-mode`. This places all type-specific property descriptor details the _Steward_ is permitted to edit into an editable mode. Note that the actual fields presented in this editor vary by Property Type. For example, a Boolean property has just a single `is_fuzzy` field. String properties have `min_length`, `max_length`, and `format`.
 1. The _Steward_ makes any desired edits and selects `Done`.
 1. The system restores the Type Details Section to `read-mode` and flow resumes at Step 2 of the Main Flow. 
 
