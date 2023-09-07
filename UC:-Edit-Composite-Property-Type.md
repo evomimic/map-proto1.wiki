@@ -23,7 +23,7 @@ The _Metaspace Steward_ will have either `canceled` the edits or `submitted` the
    * Submit 
    * Cancel
 1. The _Steward_ selects an action. 
-1. If the _Steward_ selected `Edit Header Attributes`, follow _Alternate Flow: Edit Header Attributes_. If the _Steward_ selected `Add Property`, follow _Alternate Flow: Add Property_. If the _Steward_ selected `Remove Property`, follow _Alternate Flow: Add PropertyIf the _Steward_ selected `Submit`, the flow is continued in the including use case. If the _Steward_ selected `Cancel`, any supplied values are ignored, the dialog is dismissed, and flow is continued in the including use case.
+1. If the _Steward_ selected `Edit Header Attributes`, follow _Alternate Flow: Edit Header Attributes_. If the _Steward_ selected `Add Property`, follow _Alternate Flow: Add Property_. If the _Steward_ selected `Remove Selected Property(ies)`, follow _Alternate Flow: Removed Selected Properties. If the _Steward_ selected `Submit`, the flow is continued in the including use case. If the _Steward_ selected `Cancel`, any supplied values are ignored, the dialog is dismissed, and flow is continued in the including use case.
 
 
 ## Alternate Flows
@@ -37,6 +37,12 @@ This flow is followed when the _Steward_ has selected the _**Edit Header Attribu
 
 ### Alternate Flow: Add Property
 This flow is followed when the _Steward_ has selected the _**Add Property**_ action.
+1. The system responds by putting the _Type Details_ section of the _Scalar Property Type Editor_ into `edit-mode`. This places all type-specific property descriptor details the _Steward_ is permitted to edit into an editable mode.
+1. The _Steward_ makes any desired edits and selects `Done`.
+1. The system ...` and flow resumes at Step 2 of the Main Flow. 
+
+### Alternate Flow: Remove Selected Properties
+This flow is followed when the _Steward_ has selected one or more existing properties and selected the _**Add Property**_ action.
 1. The system responds by putting the _Type Details_ section of the _Scalar Property Type Editor_ into `edit-mode`. This places all type-specific property descriptor details the _Steward_ is permitted to edit into an editable mode.
 1. The _Steward_ makes any desired edits and selects `Done`.
 1. The system ...` and flow resumes at Step 2 of the Main Flow. 
