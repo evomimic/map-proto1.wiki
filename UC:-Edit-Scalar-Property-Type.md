@@ -43,7 +43,7 @@ This flow is followed when the _Steward_ has selected the _**Edit Type Details A
 ## Wireframes
 
 ### Scalar Property Type Editor
-![image](https://github.com/evomimic/map-proto1/assets/17620758/29218109-c265-4730-813e-32b5107e08ca)
+![image](https://github.com/evomimic/map-proto1/assets/17620758/bd246892-d666-474f-960a-8d69c90f9716)
 
 ## Issues
 
