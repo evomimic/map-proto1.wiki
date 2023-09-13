@@ -11,6 +11,13 @@ A Metaspace consists of:
 * a set of _**governance rules**_ that define the protocols, values and norms for managing the Metaspace. Some of these rules may be parameterized by metaspace level `settings`.
 
 
+# MAP Descriptors Data Model
+
+![image](https://github.com/evomimic/map-proto1/assets/17620758/e9038865-7d5c-47bd-b61c-3d3d969ab205)
+
+Holochain `EntryTypes` within the `map-descriptors` package are depicted in orange boxes. Holochain `LinkTypes` are shown in blue text.
+
+
 # Metaspace Governance
 
 Metaspaces provide the descriptions for the self-describing active holons that comprise the foundation of all MAP objects. It is useful to think of a metaspace as circumscribing an ecosystem of shared services and visualizers. `TypeDescriptors` contain the information _DAHN Visualizers_ require in order to present and allow interaction with MAP Holons and provide a common vocabulary for defining the _Information Access Agreements_ that form a part of service offers and agreements.  Uncontrolled change to existing `TypeDescriptor` definitions could break existing visualizers and/or _Information Access Agreements_. Uncontrolled proliferation of `TypeDescriptors` could result in a glut of nearly identical TypeDescriptors that works against reuse of Visualizers or Agreement templates. For example, imagine if 28 different Book Holon Types were defined. Or, if there were 17 different bookTitle properties provided for a Book Holon Type. In effect, proliferation of nearly identical TypeDescriptors tends to fragment the MAP community into different siloes.
@@ -43,11 +50,6 @@ Each metaspace has its own DHT and associated agents. Agents have one of the fol
 * steward -- can read existing versions, create new versions, and resolve conflicts between versions of `TypeDescriptors`
 * reader -- can only read, but not create or update, metaspace information
 
-# MAP Descriptors Data Model
-
-![image](https://github.com/evomimic/map-proto1/assets/17620758/3deeea8e-acb2-4f1d-89f3-381c56eaebce)
-
-Holochain `EntryTypes` within the `map-descriptors` package are depicted in orange boxes. Holochain `LinkTypes` are shown in blue text.
 
 ## CUD Operations
 This section specifies the _create_, _update_ and _delete_ behaviors offered by the Metaspace. These behaviors are heavily influenced by the adoption and enforcement of the **_version-on-update_** principle. Under this principle, the external view of all `TypeDescriptors` is of an immutable object. `TypeDescriptors` are never updated in place. Instead, a new version of the `TypeDescriptor` is created. Following this principle in concert with the [pull-rather-than-push](https://app.gitbook.com/s/-Mgr-A9gty1QVUBTbFyp/core-principles-of-the-map#pull-rather-than-push) principle, simplifies the orderly evolution of `TypeDescriptors` without breaking existing code that depends upon a `TypeDescriptor`. Objects that depend upon a particular version of a `TypeDescriptor` continue to refer to the prior version and are free to decide the best time to upgrade to the new version (within certain constraints as described below). 
