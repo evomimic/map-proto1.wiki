@@ -15,7 +15,10 @@ A Metaspace consists of:
 
 ![image](https://github.com/evomimic/map-proto1/assets/17620758/e9038865-7d5c-47bd-b61c-3d3d969ab205)
 
-Holochain `EntryTypes` within the `map-descriptors` package are depicted in orange boxes. Holochain `LinkTypes` are shown in blue text.
+NOTES:
+* Holochain `EntryTypes` within the `map-descriptors` package are depicted in orange boxes. 
+* Holochain `LinkTypes` are shown in blue text.
+* Boxes grayed out have not yet been implemented.
 
 
 # Metaspace Governance
