@@ -1,57 +1,116 @@
 # SmartLinks
 
-Relationships between Holons are realized via `SmartLinks`. A `SmartLink` is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retreived. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets. The design that supports these capabilities is elaborated below.
+At its core, all MAP information can be represented as **_Holons_** or **_HolonRelationships_**. Both are self-describing. Specifically, each _Holon_ includes a reference to its `HolonDescriptor`. Each _HolonRelationship_ includes a reference to its `RelationshipDescriptor`. 
 
-A SmartLink represents a uni-directional link between two holons for a relationship.
+Each MAP relationship has a _source_ HolonType and a _target_ HolonType. We want to allow navigation of that relationship from either the _source_ side or the _target_ side. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
+* Book -> _authored_by_ -> Person 
+* Person -> _author_of_ -> Book
+
+The _authored_by_ `role_name` can be used to retrieve the collection of Persons that are authors of a given book
+The `author_of` `role_name` can be used to retrieve the collection of Books that a given person has authored. 
+
+In holochain, _Holons_ are realized via the `Holon` `EntryType`. _HolonRelationships_ are realized via the `SmartLinks` `LinkType`. A `SmartLink` is structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for (eventually) supporting _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
+
+## SmartLink Structure
+
+Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one role_name_ of a relationship. Thus, to navigate the relationship in both directions requires **_two_** `SmartLinks` -- one for each direction. 
+
+The Rust definition of a SmartLink is as follows:
 
 ```
 pub struct SmartLink {			
 	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
 	source_address: ActionHash, // the id of the Holon that is the source for this role_name
 	target_address: ActionHash, //the id of the Holon that is the target for this role_name
-	direction: LinkDirection, // determines which address is used as the base address in the Link 	
-	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH, see below for the encoding of this content
+	direction: SmartLinkDirection, // determines which address is used as the base address in the Link 	
+	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH bytes, see below for the encoding of this content
 	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
-	extra: Option<HolonReference>, // Reference to an `LinkProperties` holon that can contain extra content about this relationship
-	sorted_per: HolonReference, // reference to the SortSpec for this SmartLink
+	extra: Option<HolonReference>, // Reference to a `LinkProperties` holon that can contain extra content about this link instance
 }			
 
 pub enum SmartLinkDirection {
     SourceToTarget, // 
     TargetToSource,
-}		
+}
+
+```
+
+## Adding a Holon to a Relationship
+
+SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. This is most easily demonstrated via an example.
+
+Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ from  the _authored_by_ `role_name`.
+
+Creating a holochain `Link` for a SmartLink requires values for the following parameters:
+
+```
+    base_address: AnyLinkableHash,
+    target_address: AnyLinkableHash,
+    link_type: LinkType,
+    tag: LinkTag
+```
+
+The SmartLink's `direction` property is used to determine how to map its `source_address` and `target_address` to the `Link's` `base_address` and `target_address` fields. Specifically,
+* for `direction` = `SmartLinkDirection::SourceToTarget`, `base_address` = `source_address` and `target_address` = `target_address`
+* for `direction` = `SmartLinkDirection::TargetToSource`, `base_address` = `target_address` and `target_address` = `source_address` 
+
+The `link_type` parameter is always set to `SmartLink`.
+
+The `tag` parameter is encoded from various SmartLink fields as shown in the following table:
+
+## Grammar for encoding SmartLink tags	
+
+Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
+```		
+| Field				| Field Type		| Length(bytes)	| Comments
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| header_bytes			| Unicode character	|      2	| ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| direction			| Unicode character	|      2	| ↦ or ↤ indicates the direction of this link
+|				| 			|		| ↦ [0xE2] [0x86] [0xA6] = base-to-target
+|				| 			|		| ↤ [0xE2] [0x86] [0xA4] = target-to-base
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| role_name			| String		|     90	| the role_name of the relationship in this direction
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| <Separator>			| NullByte		|      1	| [0x00]
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| order_spec			| ActionHash		|     53	| identifier for (a specific version) of the OrderSpec that
+|				| or EntryHash?		|		| specifies the sort ordering for this SmartLink. Including 
+|				| 			|		| this in the tag allows multiple sort orders to be navigable 
+|				| 			|		| for the same relationship type.
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| <Separator>			| NullByte		|      1	| [0x00]
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| content			| String		|    675	| searchable data (encoded in a canonical form that varies 
+|				| 			|		| by relationship type and order_spec
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| <Separator>			| NullByte		|      1	| [0x00]
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| value				| String		|     12	| ( "-0.999999999" to "0.999999999") included for 
+|				| 			|		| compatibility with TrustAtoms - exact use is TBD
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| <Separator>			| NullByte		|      1	| [0x00]
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| bucket			| String		|      9	| random 9 characters for bucketing purposes (per TrustAtom)
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| relationship_descriptor	| ActionHash		|     53	| identifier for (a specific version) of the 
+|				| or EntryHash?		|		| RelationshipDescriptor that provides metadata about this
+|				| 			|		| relationship. Use EntryHash instead?
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| extra				| Option<EntryHash>	|     53	| If it is desired to store additional metadata about this 
+|				| 			|		| link than can fit in a holochain LinkTag, then a
+|				| 			|		| LinkProperties entry can be created in the DHT to store				|				| 			|		| additional properties of this link. 
+|				| 			|		| NOTE: these properties are not searchable without
+|				| 			|		| retrieving the extra entry
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| unused			| n/a			|     69	| reserved for future use
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+
 
 ```
 
 
-
-## Relationships and Role Names
-
-MAP relationships are uni-directional. But each relationship has an inverse that supports navigation in the opposite direction. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
-* Book -> _authored_by_ -> Person 
-* Person -> _author_of_ -> Book
-
-The collection of Persons that are authors of a book can be retrieved by navigating the _authored\_by_ `role_name` for that book.
-The collection of Books that a person has authored, can be retrieved by navigating the `authored\_by_ `role_name` for that person.
-
-
-## Adding a Holon to a Relationship
-
-SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. 
-
-For example, suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks are created.
-
-For the _author_of role, the direction parameter would be 
-For the _authored_by role, 
-
-In this example, the _source holon_ is the Person holon for Fritjof Capra and the _target holon_ is the Book holon for _The Systems View of Life_. In this case, two SmartLinks are created to allow navigation of this relationship in either direction.
-
-For the _
-
-Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_ of a relationship. 
-
-
-
+# Future Directions
 
 ## Filtering and Sorting Relationship Collections
 
@@ -75,25 +134,6 @@ pub enum AscOrDesc {
 }
 ```
 
-
-
-The ordering of the Holons returned via this vector is determined by an OrderSpec. 
-
-
-
-```
-pub struct OrderSpec {
-    sort_sequence: Vector<OrderElement>, //
-
-}
-
-pub struct OrderElement {
-    property_name: String,
-    direction: SortDirection, // an enum specifying Ascending or Descending
-}
-
-```
-
 For example, suppose a Book holon type had `title`, `publication_date`, and `rating` property types. The authors role_name from Person to Book may offer different sort orders for retrieving the Books a given Person has authored:
 1. by `publication_date`, `Ascending` (oldest to newest)
 1. by `publication_date`, `Descending` (newest to oldest)
@@ -104,7 +144,7 @@ For example, suppose a Book holon type had `title`, `publication_date`, and `rat
 
 
 
-The set of HolonRelationships a Holon can participate in, is described by the set of RelationshipDescriptors that include that Holon's HolonType as the source type or target type of the relationship.
+
  
 
 Relationships between Holons are represented using `RelationshipMaps`. 
@@ -177,53 +217,4 @@ Since the
 
 ## HolonRelationships
 
-## Grammar for encoding SmartLink tags	
-
-Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
-```		
-| Field				| Field Type		| Length(bytes)	| Comments
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| header_bytes			| Unicode character	|      2	| ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| direction			| Unicode character	|      2	| ↦ or ↤ indicates the direction of this link
-|				| 			|		| ↦ [0xE2] [0x86] [0xA6] = base-to-target
-|				| 			|		| ↤ [0xE2] [0x86] [0xA4] = target-to-base
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| role_name			| String		|     90	| the role_name of the relationship in this direction
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| order_spec			| ActionHash		|     53	| identifier for (a specific version) of the OrderSpec that
-|				| or EntryHash?		|		| specifies the sort ordering for this SmartLink. Including 
-|				| 			|		| this in the tag allows multiple sort orders to be navigable 
-|				| 			|		| for the same relationship type.
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| content			| String		|    675	| searchable data (encoded in a canonical form that varies 
-|				| 			|		| by relationship type and order_spec
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| value				| String		|     12	| ( "-0.999999999" to "0.999999999") included for 
-|				| 			|		| compatibility with TrustAtoms - exact use is TBD
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| bucket			| String		|      9	| random 9 characters for bucketing purposes (per TrustAtom)
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| relationship_descriptor	| ActionHash		|     53	| identifier for (a specific version) of the 
-|				| or EntryHash?		|		| RelationshipDescriptor that provides metadata about this
-|				| 			|		| relationship. Use EntryHash instead?
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| extra				| Option<EntryHash>	|     53	| If it is desired to store additional metadata about this 
-|				| 			|		| link than can fit in a holochain LinkTag, then a
-|				| 			|		| LinkProperties entry can be created in the DHT to store				|				| 			|		| additional properties of this link. 
-|				| 			|		| NOTE: these properties are not searchable without
-|				| 			|		| retrieving the extra entry
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| unused			| n/a			|     69	| reserved for future use
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-
-
-```	
+	
