@@ -2,19 +2,7 @@
 
 Relationships between Holons are realized via `SmartLinks`. A `SmartLink` is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retreived. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets. The design that supports these capabilities is elaborated below.
 
-
-## Relationships and Role Names
-
-MAP relationships are uni-directional. But each relationship has an inverse that supports navigation in the opposite direction. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
-* Book -> _authored_by_ -> Person 
-* Person -> _author_of_ -> Book
-
-The collection of Persons that are authors of a book can be retrieved by navigating the _authored\_by_ `role_name` for that book.
-The collection of Books that a person has authored, can be retrieved by navigating the `authored\_by_ `role_name` for that person.
-
-## The SmartLink Structure
-
-Each SmartLink is a uni-directional link between two holons via a relationship.
+A SmartLink represents a uni-directional link between two holons for a relationship.
 
 ```
 pub struct SmartLink {			
@@ -34,6 +22,34 @@ pub enum SmartLinkDirection {
 }		
 
 ```
+
+
+
+## Relationships and Role Names
+
+MAP relationships are uni-directional. But each relationship has an inverse that supports navigation in the opposite direction. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
+* Book -> _authored_by_ -> Person 
+* Person -> _author_of_ -> Book
+
+The collection of Persons that are authors of a book can be retrieved by navigating the _authored\_by_ `role_name` for that book.
+The collection of Books that a person has authored, can be retrieved by navigating the `authored\_by_ `role_name` for that person.
+
+
+## Adding a Holon to a Relationship
+
+SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. 
+
+For example, suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks are created.
+
+For the _author_of role, the direction parameter would be 
+For the _authored_by role, 
+
+In this example, the _source holon_ is the Person holon for Fritjof Capra and the _target holon_ is the Book holon for _The Systems View of Life_. In this case, two SmartLinks are created to allow navigation of this relationship in either direction.
+
+For the _
+
+Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_ of a relationship. 
+
 
 
 
@@ -58,24 +74,6 @@ pub enum AscOrDesc {
     Descending, // Z to A
 }
 ```
-
-## Adding a Holon to a Relationship
-
-SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. 
-
-For example, suppose we wanted to add Fritjof Capra as an author of the book, _The Systems View of Life_. In order to support navigation in either direction, two SmartLinks are created.
-
-* Book -> _authored_by_ -> Person 
-* Person -> _author_of_ -> Book
-
-For the _author_of role, 
-For the _authored_by role, 
-
-In this example, the _source holon_ is the Person holon for Fritjof Capra and the _target holon_ is the Book holon for _The Systems View of Life_. In this case, two SmartLinks are created to allow navigation of this relationship in either direction.
-
-For the _
-
-Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_ of a relationship. 
 
 
 
