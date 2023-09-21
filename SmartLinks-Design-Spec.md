@@ -2,16 +2,63 @@
 
 Relationships between Holons are realized via `SmartLinks`. A `SmartLink` is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retreived. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets. The design that supports these capabilities is elaborated below.
 
-**Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_**. 
+Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_ of a relationship. 
 
-## Specifying Sort Order for Relationships
+## Relationships and Role Names
 
-HolonRelationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a collection of holons (that may contain 1..n holons, constrained by the cardinality for that relationship). The ordering of the Holons returned via this vector is determined by an OrderSpec. RelationshipDescriptor's can specify one or more OrderSpecs for a role_name. 
-MAP relationships are described via `RelationshipDescriptors` managed in _MAP Metaspaces_.  But each relationship has an inverse that supports navigation in the opposite direction. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
+MAP relationships are uni-directional. But each relationship has an inverse that supports navigation in the opposite direction. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
 * Book -> _authored_by_ -> Person 
-* Person -> _authors_ -> Book
+* Person -> _author_of_ -> Book
 
-The `role_name` is _authored_by_ when navigating from `Book` to `Person`, and `authors` when navigating from `Person` to `Book`.
+The collection of Persons that are authors of a book can be retrieved by navigating the _authored\_by_ `role_name` for that book.
+The collection of Books that a person has authored, can be retrieved by navigating the `authored\_by_ `role_name` for that person.
+
+## Filtering and Sorting Relationship Collections
+
+HolonRelationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a collection of holons (that may contain _1..n_ holons, constrained by the cardinality for that relationship). 
+
+A `RelationshipDescriptor` can specify one or more candidate sort orderings for the collection of holons returned through a `role_name` by including a vector of `SortSpec`.
+
+```
+pub struct SortSpec {
+   sort_items:Vec<SortField>, // An ordered list of one or more SortFields specifying how to sort the HolonCollection when retrieving Holons via this Relationship role_name. 
+}
+
+pub SortField {
+    property_name: String, // the property name within a PropertyMap whose values are to be sorted on
+    sort_direction: AscOrDesc, // indicates ascending or descending sort order
+}
+
+pub enum AscOrDesc {
+    Ascending, // A to Z
+    Descending, // Z to A
+}
+```
+
+## Adding a Holon to a Relationship
+
+SmartLink creation is triggered when a _target holon_ is added to a relationship, R, for a _source holon_.  
+
+```
+pub struct SmartLink {			
+	source_address: ActionHash, // the id of the Holon that is the source for this role_name
+	target_address: ActionHash, //the id of the Holon that is the target for this role_name
+	direction: LinkDirection, // determines which address is used as the base address in the Link 	
+	order_spec: HolonReference, // reference to the OrderSpec for this SmartLink
+	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
+	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH, see below for the encoding of this content
+	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
+	extra: Option<HolonReference>, // Reference to an `LinkProperties` holon that can contain extra content about this relationship
+}			
+
+pub enum SmartLinkDirection {
+    SourceToTarget, // 
+    TargetToSource,
+}		
+
+```
+
+The ordering of the Holons returned via this vector is determined by an OrderSpec. 
 
 
 
@@ -37,28 +84,6 @@ For example, suppose a Book holon type had `title`, `publication_date`, and `rat
 
 
 
-## Adding a Holon to a Relationship
-
-SmartLink creation is triggered when a _target holon_ is added to a relationship, R, for a _source holon_.  
-
-```
-pub struct SmartLink {			
-	source_address: ActionHash, // the id of the Holon that is the source for this role_name
-	target_address: ActionHash, //the id of the Holon that is the target for this role_name
-	direction: LinkDirection, // determines which address is used as the base address in the Link 	
-	order_spec: HolonReference, // reference to the OrderSpec for this SmartLink
-	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
-	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH, see below for the encoding of this content
-	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
-	extra: Option<HolonReference>, // Reference to an `LinkProperties` holon that can contain extra content about this relationship
-}			
-
-pub enum SmartLinkDirection {
-    SourceToTarget, // 
-    TargetToSource,
-}		
-
-```
 
 The set of HolonRelationships a Holon can participate in, is described by the set of RelationshipDescriptors that include that Holon's HolonType as the source type or target type of the relationship.
  
