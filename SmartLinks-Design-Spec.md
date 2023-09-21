@@ -4,29 +4,61 @@ Relationships between Holons are realized via `SmartLinks`. A `SmartLink` is a h
 
 **Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_**. 
 
+## Specifying Sort Order for Relationships
+
+HolonRelationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a collection of holons (that may contain 1..n holons, constrained by the cardinality for that relationship). The ordering of the Holons returned via this vector is determined by an OrderSpec. RelationshipDescriptor's can specify one or more OrderSpecs for a role_name. 
+MAP relationships are described via `RelationshipDescriptors` managed in _MAP Metaspaces_.  But each relationship has an inverse that supports navigation in the opposite direction. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
+* Book -> _authored_by_ -> Person 
+* Person -> _authors_ -> Book
+
+The `role_name` is _authored_by_ when navigating from `Book` to `Person`, and `authors` when navigating from `Person` to `Book`.
+
+
+
+```
+pub struct OrderSpec {
+    sort_sequence: Vector<OrderElement>, //
+
+}
+
+pub struct OrderElement {
+    property_name: String,
+    direction: SortDirection, // an enum specifying Ascending or Descending
+}
+
+```
+
+For example, suppose a Book holon type had `title`, `publication_date`, and `rating` property types. The authors role_name from Person to Book may offer different sort orders for retrieving the Books a given Person has authored:
+1. by `publication_date`, `Ascending` (oldest to newest)
+1. by `publication_date`, `Descending` (newest to oldest)
+1. by _rating_, _Descending_, then by _title_, _Ascending_.
+
+
+
+
+
+## Adding a Holon to a Relationship
+
+SmartLink creation is triggered when a _target holon_ is added to a relationship, R, for a _source holon_.  
+
 ```
 pub struct SmartLink {			
-	source_address: ActionHash, // the id of the Holon that is 
-	target_address: ActionHash, //	
-	direction: LinkDirection, // 	
-	order_spec: HolonReference, // HolonReference Reference to OrderSpec Holon
-	relationship_descriptor: HolonReference, // Reference to RelationshipDescriptor
-	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH
+	source_address: ActionHash, // the id of the Holon that is the source for this role_name
+	target_address: ActionHash, //the id of the Holon that is the target for this role_name
+	direction: LinkDirection, // determines which address is used as the base address in the Link 	
+	order_spec: HolonReference, // reference to the OrderSpec for this SmartLink
+	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
+	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH, see below for the encoding of this content
 	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
-	extra: Option<HolonReference>, // Reference to an `EntryHolon` that can contain extra content about this relationship
+	extra: Option<HolonReference>, // Reference to an `LinkProperties` holon that can contain extra content about this relationship
 }			
 
 pub enum SmartLinkDirection {
-    SourceToTarget, 
-    TargetToSource
+    SourceToTarget, // 
+    TargetToSource,
 }		
 
 ```
-
-
-
-
-
 
 The set of HolonRelationships a Holon can participate in, is described by the set of RelationshipDescriptors that include that Holon's HolonType as the source type or target type of the relationship.
  
@@ -102,6 +134,8 @@ Since the
 ## HolonRelationships
 
 ## Grammar for encoding SmartLink tags	
+
+Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
 ```		
 | Field				| Field Type		| Length(bytes)	| Comments
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
@@ -116,7 +150,7 @@ Since the
 | <Separator>			| NullByte		|      1	| [0x00]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | order_spec			| ActionHash		|     53	| identifier for (a specific version) of the OrderSpec that
-|				| 			|		| specifies the sort ordering for this SmartLink. Including 
+|				| or EntryHash?		|		| specifies the sort ordering for this SmartLink. Including 
 |				| 			|		| this in the tag allows multiple sort orders to be navigable 
 |				| 			|		| for the same relationship type.
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
@@ -135,16 +169,14 @@ Since the
 | bucket			| String		|      9	| random 9 characters for bucketing purposes (per TrustAtom)
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | relationship_descriptor	| ActionHash		|     53	| identifier for (a specific version) of the 
-|				| 			|		| RelationshipDescriptor that provides metadata about this
+|				| or EntryHash?		|		| RelationshipDescriptor that provides metadata about this
 |				| 			|		| relationship. Use EntryHash instead?
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| extra				| Option<EntryHash>	|     53	| Holochain LinkTags are limited to 1K in length, if it is
-|				| 			|		| desired to store additional metadata about this link than
-|				| 			|		| can fit in the LinkTag, an LinkProperties entry can be 
-|				| 			|		| created in the DHT to store additional properties of this 
-|				| 			|		| link. NOTE: these properties are not searchable without
+| extra				| Option<EntryHash>	|     53	| If it is desired to store additional metadata about this 
+|				| 			|		| link than can fit in a holochain LinkTag, then a
+|				| 			|		| LinkProperties entry can be created in the DHT to store				|				| 			|		| additional properties of this link. 
+|				| 			|		| NOTE: these properties are not searchable without
 |				| 			|		| retrieving the extra entry
-| role_name			| String		|     90	| the role_name of the relationship in this direction
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | unused			| n/a			|     69	| reserved for future use
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
