@@ -2,7 +2,6 @@
 
 Relationships between Holons are realized via `SmartLinks`. A `SmartLink` is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retreived. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets. The design that supports these capabilities is elaborated below.
 
-Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_ of a relationship. 
 
 ## Relationships and Role Names
 
@@ -12,6 +11,31 @@ MAP relationships are uni-directional. But each relationship has an inverse that
 
 The collection of Persons that are authors of a book can be retrieved by navigating the _authored\_by_ `role_name` for that book.
 The collection of Books that a person has authored, can be retrieved by navigating the `authored\_by_ `role_name` for that person.
+
+## The SmartLink Structure
+
+Each SmartLink is a uni-directional link between two holons via a relationship.
+
+```
+pub struct SmartLink {			
+	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
+	source_address: ActionHash, // the id of the Holon that is the source for this role_name
+	target_address: ActionHash, //the id of the Holon that is the target for this role_name
+	direction: LinkDirection, // determines which address is used as the base address in the Link 	
+	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH, see below for the encoding of this content
+	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
+	extra: Option<HolonReference>, // Reference to an `LinkProperties` holon that can contain extra content about this relationship
+	sorted_per: HolonReference, // reference to the SortSpec for this SmartLink
+}			
+
+pub enum SmartLinkDirection {
+    SourceToTarget, // 
+    TargetToSource,
+}		
+
+```
+
+
 
 ## Filtering and Sorting Relationship Collections
 
@@ -37,26 +61,23 @@ pub enum AscOrDesc {
 
 ## Adding a Holon to a Relationship
 
-SmartLink creation is triggered when a _target holon_ is added to a relationship, R, for a _source holon_.  
+SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. 
 
-```
-pub struct SmartLink {			
-	source_address: ActionHash, // the id of the Holon that is the source for this role_name
-	target_address: ActionHash, //the id of the Holon that is the target for this role_name
-	direction: LinkDirection, // determines which address is used as the base address in the Link 	
-	order_spec: HolonReference, // reference to the OrderSpec for this SmartLink
-	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
-	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH, see below for the encoding of this content
-	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
-	extra: Option<HolonReference>, // Reference to an `LinkProperties` holon that can contain extra content about this relationship
-}			
+For example, suppose we wanted to add Fritjof Capra as an author of the book, _The Systems View of Life_. In order to support navigation in either direction, two SmartLinks are created.
 
-pub enum SmartLinkDirection {
-    SourceToTarget, // 
-    TargetToSource,
-}		
+* Book -> _authored_by_ -> Person 
+* Person -> _author_of_ -> Book
 
-```
+For the _author_of role, 
+For the _authored_by role, 
+
+In this example, the _source holon_ is the Person holon for Fritjof Capra and the _target holon_ is the Book holon for _The Systems View of Life_. In this case, two SmartLinks are created to allow navigation of this relationship in either direction.
+
+For the _
+
+Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_ of a relationship. 
+
+
 
 The ordering of the Holons returned via this vector is determined by an OrderSpec. 
 
