@@ -1,9 +1,9 @@
 # Introduction
-This document specifies the design for the HolonSpace component of the MAP. HolonSpaces are AgentSpaces that store information about Holons and HolonRelationships within the membrane of that AgentSpace. 
+This document specifies the design for the _**HolonSpace**_ component of the MAP. _HolonSpaces_ are _AgentSpaces_ that store and provide access to information about _Holons_ and _HolonRelationships_ within the membrane of that _AgentSpace_. 
 
 # Foundational Concepts
 
-The core idea is to leverage a very small number of concepts that can be composed to handle a wide range of complex scenarios. HolonSpaces offer just one Holochain `EntryType`: `Holon` and one Holochain `LinkType`: `SmartLink`. Effectively, these can be thought of as the nodes and links of a graph database. The set of node types and link types is open-ended and can be extended in real-time without having to recompile or redeploy a HolonSpace. Thus, a HolonSpace can store **any** information that can be described by MAP Descriptors.
+_HolonSpaces_ offer one Holochain `EntryType`: `Holon` and one Holochain `LinkType`: `SmartLink`. Effectively, these can be thought of as the nodes and links of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. MAP _Metaspaces_ allow the set MAP Descriptors to be extended in real-time without having to recompile or redeploy a HolonSpace. Thus, a HolonSpace can store **any** information that can be described by MAP Descriptors.
 
 ## Holon EntryType
 
@@ -11,13 +11,13 @@ MAP Holons are self-describing, active subjects that have _**properties**_, part
 
 ```
 pub struct Holon {
-   descriptor: HolonReference, // a reference to (a specific version of) the HolonDescriptor that describes this Holon and its properties, relationships, and actions   
-   properties: PropertyMap, // scalar properties and their values for this holon
-   relationships: RelationshipMap // a map of all of the relationships originating from this Holon  
+    descriptor: HolonReference, // a reference to (a specific version of) the HolonDescriptor that describes this Holon and its properties, relationships, and actions   
+    properties: PropertyMap, // scalar properties and their values for this holon
+    relationships: RelationshipMap // a map of all of the relationships originating from this Holon  
 }
 ```
 
-To conserve space, Holon's only _reference_ (rather than store) their `HolonDescriptors`. It is assumed that `HolonDescriptors` (and the `PropertyDescriptors`, `ActionDescriptors`, and `RelationshipDescriptors` they rely on) will be cached, using their HolonId as their key. The caching design is described here: (TODO: add wiki for caching design). 
+The description for a Holon, its properties, relationships and actions is defined by its `HolonDescriptor`. To conserve space, Holon's only _reference_ (rather than store) their `HolonDescriptors`. It is assumed that `HolonDescriptors` (and the `PropertyDescriptors`, `ActionDescriptors`, and `RelationshipDescriptors` they rely on) will be cached, using their `HolonId` as their key. The caching design is described here: (TODO: add wiki for caching design). 
 
 ### Holon Properties
 
@@ -25,34 +25,38 @@ Property values are stored in a `PropertyMap` within the `Holon` EntryType.
 
 ```
 pub struct PropertyMap {
-   properties: BTreeMap<String,PropertyValue> // where the key is the `name` of that property
-
-```
-
-Values for each of the PropertyTypes are represented via the `PropertyValue` enum. It is expected that the number of supported BaseTypes will grow as the MAP evolves. 
-
-```
-pub enum PropertyValue {
-   StringValue(StringValue),
-   BooleanValue(bool),
-   IntegerValue(i64),
-   AnyLinkableHash(AnyLinkableHash),
-   ActionHash(ActionHash),
-   EntryHash(EntryHash),
+    properties: BTreeMap<String,PropertyValue> // where the key is the `name` of that property
 }
 ```
 
-### HolonRelationships
+Values for each of the PropertyTypes are represented via the `PropertyValue` enum.  Each MAP PropertyDescriptor A small set of BaseTypes is supported in the prototype. It is expected that the number of supported BaseTypes will grow as the MAP evolves. 
 
-HolonRelationships support a variety of cardinalities (e.g., 1-to-many, 0-to-many, many-to-many, etc.) and association semantics (e.g., Composite, Aggregate, Association). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a `Vec<SmartLink>`. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). 
+```
+pub enum PropertyValue {
+    StringValue(StringValue),
+    BooleanValue(bool),
+    IntegerValue(i64),
+    AnyLinkableHash(AnyLinkableHash),
+    ActionHash(ActionHash),
+    EntryHash(EntryHash),
+}
+```
 
-A `SmartLink` is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be read. `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets. The design that supports these capabilities is elaborated below.
+## HolonRelationships
 
-MAP relationships are bi-directional. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
-* Book->_authored_by_->Person, 
-* Person->_authors_->Book.
+MAP relationships are described via `RelationshipDescriptors` managed in _MAP Metaspaces_.  uni-directional. But each relationship has an inverse that supports navigation in the opposite direction. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
+* Book -> _authored_by_ -> Person 
+* Person -> _authors_ -> Book
 
-The `role_name` for this relationship is _authored_by_ when navigating from `Book` to `Person`, and `authors` when navigating from `Person` to `Book`.
+The `role_name` is _authored_by_ when navigating from `Book` to `Person`, and `authors` when navigating from `Person` to `Book`.
+
+HolonRelationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., Composite, Aggregate, Association). 
+
+Relationships between Holons are realized via `SmartLinks`. A `SmartLink` is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retreived. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets. The design that supports these capabilities is elaborated below.
+
+The set of HolonRelationships a Holon can participate in, is described by the set of RelationshipDescriptors that include that Holon's HolonType as the source type or target type of the relationship.
+ 
+Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a `Vector`. 
 
 Relationships between Holons are represented using `RelationshipMaps`. 
 
@@ -66,7 +70,7 @@ pub type OrderSpecId: HolonReference<OrderSpec>;
 
 ```
 
-Each entry in the RelationshipMap corresponds to a specific _retrieval order_ of the holons related to the Holon containing this map via a role_name for a relationship.
+Each entry in the outer BTreeMap corresponds to a RelationshipMap corresponds to a specific _retrieval order_ of the holons related to the Holon containing this map via a role_name for a relationship.
 
 ```
 pub struct RelationshipNavigation {
@@ -80,10 +84,9 @@ pub struct RelationshipNavigation {
 ```
 
 
+### SmartLinks
 
-
-
-Each `SmartLink` represents a linkage between **one** source holon and **one** target holon corresponding to one direction of one relationship constrained by one OrderSpec. and allows navigation in either direction. SmartLinks support via one relationship type and ordered via one `OrderSpec`. Multipl
+Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one HolonRelationship_. 
 
 
 
@@ -126,7 +129,6 @@ pub enum PropertyValue {
 
 Since the 
 
-The description for a Holon, its properties, relationships and actions is defined by the HolonDescriptor that is referenced from the Holon instance. 
 
 ## HolonRelationships
 
