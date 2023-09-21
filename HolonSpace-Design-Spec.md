@@ -44,35 +44,6 @@ pub enum PropertyValue {
 
 ## HolonRelationships
 
-MAP relationships are described via `RelationshipDescriptors` managed in _MAP Metaspaces_.  But each relationship has an inverse that supports navigation in the opposite direction. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
-* Book -> _authored_by_ -> Person 
-* Person -> _authors_ -> Book
-
-The `role_name` is _authored_by_ when navigating from `Book` to `Person`, and `authors` when navigating from `Person` to `Book`.
-
-HolonRelationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a `Option<Vector<Holon>>`. The ordering of the Holons returned via this vector is determined by an OrderSpec. RelationshipDescriptor's can specify one or more OrderSpecs for a role_name. 
-
-```
-pub struct OrderSpec {
-    sort_sequence: Vector<OrderElement>, //
-
-}
-
-pub struct OrderElement {
-    property_name: String,
-    direction: SortDirection, // an enum specifying Ascending or Descending
-}
-
-```
-
-For example, suppose a Book holon type had `title`, `publication_date`, and `rating` property types. The authors role_name from Person to Book may offer different sort orders for retrieving the Books a given Person has authored:
-1. by `publication_date`, `Ascending` (oldest to newest)
-1. by `publication_date`, `Descending` (newest to oldest)
-1. by _rating_, _Descending_, then by _title_, _Ascending_.
-
-
-
-
 
 
 ### SmartLinks
