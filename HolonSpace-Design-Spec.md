@@ -44,6 +44,10 @@ pub enum PropertyValue {
 
 ### HolonRelationships
 
+HolonRelationships support a variety of cardinalities (e.g., 1-to-many, 0-to-many, many-to-many, etc.) and association semantics (e.g., Composite, Aggregate, Association). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a `Vec<SmartLink>`. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). 
+
+A `SmartLink` is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be read. `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets. The design that supports these capabilities is elaborated below.
+
 MAP relationships are bi-directional. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
 * Book->_authored_by_->Person, 
 * Person->_authors_->Book.
@@ -64,6 +68,7 @@ pub type OrderSpecId: HolonReference<OrderSpec>;
 
 Each entry in the RelationshipMap corresponds to a specific _retrieval order_ of the holons related to the Holon containing this map via a role_name for a relationship.
 
+```
 pub struct RelationshipNavigation {
    descriptor: HolonReference, // Reference to the RelationshipDescriptor for this relationship
    filter_spec: HolonReference, // Reference to the FilterSpec for this relationship
@@ -76,17 +81,6 @@ pub struct RelationshipNavigation {
 
 
 
-
-
-
-descriptor	HolonReference	Reference to the RelationshipDescriptor, the descriptor contains the role_name for this relationhopa
-filter_spec	HolonReference	Reference to the FilterSpec for this relationship
-order_spec	HolonReference	Reference to the OrderSpec for this flavor of this relationship
-related_holons	Vec<SmartLink>	A place to store the retreived results of a fetch on this relationship
-
-HolonRelationships support a variety of cardinalities (e.g., 1-to-many, 0-to-many, many-to-many, etc.) and association semantics (e.g., Composite, Aggregate, Association). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a `Vec<SmartLink>`. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). 
-
-A `SmartLink` is a holochain `LinkType` structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be read. `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets.  
 
 
 Each `SmartLink` represents a linkage between **one** source holon and **one** target holon corresponding to one direction of one relationship constrained by one OrderSpec. and allows navigation in either direction. SmartLinks support via one relationship type and ordered via one `OrderSpec`. Multipl
