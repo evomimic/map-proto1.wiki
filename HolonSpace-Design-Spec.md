@@ -3,7 +3,7 @@ This document specifies the design for the HolonSpace component of the MAP. Holo
 
 # Foundational Concepts
 
-The core idea is to leverage a very small number of concepts that can be composed to handle a wide range of complex scenarios. HolonSpaces offer one Holochain `EntryType`: `Holon` and one Holochain `LinkType`: `SmartLink`. Effectively, these can be thought of as the nodes and links of a graph database. The set of node types and link types is open-ended and can be extended in real-time without having to recompile or redeploy a HolonSpace.
+The core idea is to leverage a very small number of concepts that can be composed to handle a wide range of complex scenarios. HolonSpaces offer just one Holochain `EntryType`: `Holon` and one Holochain `LinkType`: `SmartLink`. Effectively, these can be thought of as the nodes and links of a graph database. The set of node types and link types is open-ended and can be extended in real-time without having to recompile or redeploy a HolonSpace. Thus, a HolonSpace can store **any** information that can be described by MAP Descriptors.
 
 ## Holon EntryType
 
@@ -25,7 +25,7 @@ Property values are stored in a `PropertyMap` within the `Holon` EntryType.
 
 ```
 pub struct PropertyMap {
-   properties: BTreeMap<String,PropertyValue> // where the key is the property_name
+   properties: BTreeMap<String,PropertyValue> // where the key is the `name` of that property
 
 ```
 
@@ -44,16 +44,39 @@ pub enum PropertyValue {
 
 ### HolonRelationships
 
-Relationships between Holons are represented using RelationshipMaps that rely on SmartLinks.
+MAP relationships are bi-directional. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
+* Book->_authored_by_->Person, 
+* Person->_authors_->Book.
+
+The `role_name` for this relationship is _authored_by_ when navigating from `Book` to `Person`, and `authors` when navigating from `Person` to `Book`.
+
+Relationships between Holons are represented using `RelationshipMaps`. 
 
 ```
 pub struct RelationshipMap {
-   related_holons: BTreeMap<OrderedRoleName, Relationship>, 
+   related_holons: BTreeMap<RoleName, BTreeMap<OrderSpec,RelationshipNavigation>>, 
 }
 
+pub type RoleName:String; // Relationship role_name
+pub type OrderSpecId: HolonReference<OrderSpec>;
 
-pub type OrderedRoleName
 ```
+
+Each entry in the RelationshipMap corresponds to a specific _retrieval order_ of the holons related to the Holon containing this map via a role_name for a relationship.
+
+pub struct RelationshipNavigation {
+   descriptor: HolonReference, // Reference to the RelationshipDescriptor for this relationship
+   filter_spec: HolonReference, // Reference to the FilterSpec for this relationship
+   order_spec: HolonReference, // Reference to the OrderSpec for this flavor of this relationship
+   related_holons: Vec<SmartLink> // A place to store the retreived results of a fetch on this relationship
+
+}
+
+```
+
+
+
+
 
 
 descriptor	HolonReference	Reference to the RelationshipDescriptor, the descriptor contains the role_name for this relationhopa
