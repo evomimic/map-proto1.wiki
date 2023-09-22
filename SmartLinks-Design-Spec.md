@@ -1,15 +1,15 @@
 # SmartLinks
 
-At its core, all MAP information can be represented as **_Holons_** or **_HolonRelationships_**. Both are self-describing. Specifically, each _Holon_ includes a reference to its `HolonDescriptor`. Each _HolonRelationship_ includes a reference to its `RelationshipDescriptor`. 
+At its core, all MAP information can be represented as self-describing **_Holons_** or **_HolonRelationships_**. Each _Holon_ includes a reference to its `HolonDescriptor`. Each _HolonRelationship_ includes a reference to its `RelationshipDescriptor`. 
 
-The `RelationshipDescriptor` specifies a _source_ HolonType and a _target_ HolonType for the relationship. We want to allow navigation of that relationship from either the _source_ side or the _target_ side. So the `RelationshipDescriptor` specifies a `role_name` for each direction of the relationship. For example, consider the authoring relationship between `Book` (source HolonType) and `Person` (target HolonType). 
+The `RelationshipDescriptor` specifies a _source_ HolonType and a _target_ HolonType for the relationship. We want to allow navigation of that relationship from either the _source_ side or the _target_ side. The `RelationshipDescriptor` specifies a `role_name` for each direction of the relationship. For example, consider the _authoring_ relationship between `Book` (source HolonType) and `Person` (target HolonType). 
 * Book -> _authored_by_ -> Person 
 * Person -> _author_of_ -> Book
 
 The _authored_by_ `role_name` can be used to retrieve the collection of Persons that are authors of a given book
-The `author_of` `role_name` can be used to retrieve the collection of Books that a given person has authored. 
+The `author_of` `role_name` can be used to retrieve the collection of Books that a given person has (co-)authored. 
 
-In holochain, _Holons_ are realized via the `Holon` `EntryType`. _HolonRelationships_ are realized via the `SmartLinks` `LinkType`. A `SmartLink` is structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for (eventually) supporting _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
+In holochain, MAP _Holons_ are realized via the `Holon` `EntryType` and MAP _HolonRelationships_ are realized via the `SmartLinks` `LinkType`. A `SmartLink` is structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for (eventually) supporting _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
 
 ## SmartLink Structure
 
@@ -22,7 +22,7 @@ pub struct SmartLink {
 	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
 	source_address: ActionHash, // the id of the Holon that is the source for this relationship
 	target_address: ActionHash, //the id of the Holon that is the target for this relationship
-	direction: SmartLinkDirection, // determines which address is used as the base address in the Link 	
+	direction: SmartLinkDirection, // determines role_name and which address is used as the base address in the Link 	
 	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH bytes, see below for the encoding of this content
 	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
 	extra: Option<HolonReference>, // Reference to a `LinkProperties` holon that can contain extra content about this link instance
@@ -37,9 +37,9 @@ pub enum SmartLinkDirection {
 
 ## Adding a Holon to a Relationship
 
-SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. This is most easily demonstrated via an example.
+SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_.
 
-Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ from  the _authored_by_ `role_name`.
+Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ for the _authored_by_ `role_name`.
 
 Creating a holochain `Link` for a SmartLink requires values for the following parameters:
 
@@ -51,8 +51,8 @@ Creating a holochain `Link` for a SmartLink requires values for the following pa
 ```
 
 The SmartLink's `direction` property is used to determine how to map its `source_address` and `target_address` to the `Link's` `base_address` and `target_address` fields. Specifically,
-* for `direction` = `SmartLinkDirection::SourceToTarget`, `base_address` = `source_address` and `target_address` = `target_address`
-* for `direction` = `SmartLinkDirection::TargetToSource`, `base_address` = `target_address` and `target_address` = `source_address` 
+* if `SourceToTarget`, HC `base_address` = SmartLink `source_address` and HC `target_address` = SmartLink `target_address`
+* if `TargetToSource`, HC `base_address` = SmartLink `target_address` and HC `target_address` = SmartLink `source_address` 
 
 The `link_type` parameter is always set to `SmartLink`.
 
@@ -66,16 +66,15 @@ Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/deve
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | header_bytes			| Unicode character	|      2	| ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| direction			| Unicode character	|      2	| ↦ or ↤ indicates the direction of this link
-|				| 			|		| ↦ [0xE2] [0x86] [0xA6] = base-to-target
-|				| 			|		| ↤ [0xE2] [0x86] [0xA4] = target-to-base
+| direction			| Unicode character	|      2	| [0x21][0x92] (unicode →) means: HC target = SL target
+|				| 			|		| [0x21][0xA9] (unicode ↩) means: HC target = SL source
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | role_name			| String		|     90	| the role_name of the relationship in this direction
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | <Separator>			| NullByte		|      1	| [0x00]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | content			| String		|    685	| searchable data (encoded in a canonical form that varies 
-|				| 			|		| by relationship type and role_name
+|				| 			|		| by relationship type and role_name)
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | <Separator>			| NullByte		|      1	| [0x00]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
@@ -104,14 +103,14 @@ Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/deve
 
 ## Removing a Holon from a Relationship
 
-In this case, both of the SmartLinks for this Holon in this relationship need to be deleted.
+In this case, both of the SmartLinks for this Holon need to be deleted for this relationship
 
 
 ## Navigating a Relationship
 
 Suppose we have the Person Holon for Fritjof Capra and we want to find all of the books he has authored.
 
-The holochain [get_links](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function can be used to get a vector of links for a relationship. This function requires the following parameters (as defined in the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
+The holochain  function can be used to get a vector of links for a relationship. The holochain [get_links](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function returns a vector of `Links` that match the filtering conditions specified in the the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
 
 ```
 pub struct GetLinksInput {
@@ -124,7 +123,7 @@ pub struct GetLinksInput {
 }
 ```
 
-The `get_links` function returns a vector of `Links` that match the filtering conditions specified in the `GetLinksInput`. This includes only links whose tag starts with the specified tag_prefix. 
+In effect, each parameter specifies a filter condition and a `Link` is returned if and only if it meets all of the filter conditions provided. The tag_prefix filter condition uses _**starts-with**_ (not _**contains**_) logic. Only `Link's` whose `tag` property _starts with_ `tag_prefix` satisfy this condition.
 
 For our example,
 * `base_address` would be set to the ActionHash of the Person Holon for Fritjof Capra.
@@ -132,6 +131,8 @@ For our example,
 * `tag_prefix` leverages the same encoding rules as described above
 
 
+
+This includes only links whose tag starts with the specified tag_prefix. 
 Since the source HolonType for the _authoring_ relationship is Book and we want to navigate from Person to Book, the desired `direction` would be set to `TargetToSource` and the desired `role_name` would be _author_of_.
 
 
