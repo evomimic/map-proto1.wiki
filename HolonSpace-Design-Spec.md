@@ -122,16 +122,7 @@ pub struct PropertyMap {
 }
 ```
 
-The PropertyType enum specifies the list of supported base types for Properties. 
-```
-pub enum PropertyType {
-   String,
-   Boolean,
-   Integer,
-   ValueCollection,
-   HolonId,
-}
-```
+
 
 Values for each of the PropertyTypes are represented via the `PropertyValue` enum.
 ```
