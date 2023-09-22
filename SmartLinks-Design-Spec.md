@@ -108,8 +108,6 @@ In this case, both of the SmartLinks for this Holon need to be deleted for this 
 
 ## Navigating a Relationship
 
-Suppose we have the Person Holon for Fritjof Capra and we want to find all of the books he has authored.
-
 The holochain  function can be used to get a vector of links for a relationship. The holochain [get_links](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function returns a vector of `Links` that match the filtering conditions specified in the the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
 
 ```
@@ -125,19 +123,14 @@ pub struct GetLinksInput {
 
 In effect, each parameter specifies a filter condition and a `Link` is returned if and only if it meets all of the filter conditions provided. The tag_prefix filter condition uses _**starts-with**_ (not _**contains**_) logic. Only `Link's` whose `tag` property _starts with_ `tag_prefix` satisfy this condition.
 
-For our example,
+Suppose we have the Person Holon for Fritjof Capra and we want to find all of the books he has authored:
+
 * `base_address` would be set to the ActionHash of the Person Holon for Fritjof Capra.
 * `link_type` would consist of `SmartLink`
 * `tag_prefix` leverages the same encoding rules as described above
 
-
-
 This includes only links whose tag starts with the specified tag_prefix. 
 Since the source HolonType for the _authoring_ relationship is Book and we want to navigate from Person to Book, the desired `direction` would be set to `TargetToSource` and the desired `role_name` would be _author_of_.
-
-
-
-
 
 # Future Directions
 
