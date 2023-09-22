@@ -2,7 +2,7 @@
 
 At its core, all MAP information can be represented as **_Holons_** or **_HolonRelationships_**. Both are self-describing. Specifically, each _Holon_ includes a reference to its `HolonDescriptor`. Each _HolonRelationship_ includes a reference to its `RelationshipDescriptor`. 
 
-Each MAP relationship has a _source_ HolonType and a _target_ HolonType. We want to allow navigation of that relationship from either the _source_ side or the _target_ side. Each direction of the relationship is identified by a `role_name`. For example, consider the authoring relationship between `Book` and `Person`. 
+The `RelationshipDescriptor` specifies a _source_ HolonType and a _target_ HolonType for the relationship. We want to allow navigation of that relationship from either the _source_ side or the _target_ side. So the `RelationshipDescriptor` specifies a `role_name` for each direction of the relationship. For example, consider the authoring relationship between `Book` (source HolonType) and `Person` (target HolonType). 
 * Book -> _authored_by_ -> Person 
 * Person -> _author_of_ -> Book
 
@@ -20,8 +20,8 @@ The Rust definition of a SmartLink is as follows:
 ```
 pub struct SmartLink {			
 	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
-	source_address: ActionHash, // the id of the Holon that is the source for this role_name
-	target_address: ActionHash, //the id of the Holon that is the target for this role_name
+	source_address: ActionHash, // the id of the Holon that is the source for this relationship
+	target_address: ActionHash, //the id of the Holon that is the target for this relationship
 	direction: SmartLinkDirection, // determines which address is used as the base address in the Link 	
 	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH bytes, see below for the encoding of this content
 	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
@@ -74,15 +74,8 @@ Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/deve
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | <Separator>			| NullByte		|      1	| [0x00]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| order_spec			| ActionHash		|     53	| identifier for (a specific version) of the OrderSpec that
-|				| or EntryHash?		|		| specifies the sort ordering for this SmartLink. Including 
-|				| 			|		| this in the tag allows multiple sort orders to be navigable 
-|				| 			|		| for the same relationship type.
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| content			| String		|    675	| searchable data (encoded in a canonical form that varies 
-|				| 			|		| by relationship type and order_spec
+| content			| String		|    685	| searchable data (encoded in a canonical form that varies 
+|				| 			|		| by relationship type and role_name
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | <Separator>			| NullByte		|      1	| [0x00]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
@@ -103,11 +96,46 @@ Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/deve
 |				| 			|		| NOTE: these properties are not searchable without
 |				| 			|		| retrieving the extra entry
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| unused			| n/a			|     69	| reserved for future use
+| unused			| n/a			|    112	| reserved for future use
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 
 
 ```
+
+## Removing a Holon from a Relationship
+
+In this case, both of the SmartLinks for this Holon in this relationship need to be deleted.
+
+
+## Navigating a Relationship
+
+Suppose we have the Person Holon for Fritjof Capra and we want to find all of the books he has authored.
+
+The holochain [get_links](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) function can be used to get a vector of links for a relationship. This function requires the following parameters (as defined in the [GetLinksInput](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs) struct):
+
+```
+pub struct GetLinksInput {
+    pub base_address: holo_hash::AnyLinkableHash,
+    pub link_type: LinkTypeFilter,
+    pub tag_prefix: Option<LinkTag>,
+    pub after: Option<Timestamp>,
+    pub before: Option<Timestamp>,
+    pub author: Option<AgentPubKey>,
+}
+```
+
+The `get_links` function returns a vector of `Links` that match the filtering conditions specified in the `GetLinksInput`. This includes only links whose tag starts with the specified tag_prefix. 
+
+For our example,
+* `base_address` would be set to the ActionHash of the Person Holon for Fritjof Capra.
+* `link_type` would consist of `SmartLink`
+* `tag_prefix` leverages the same encoding rules as described above
+
+
+Since the source HolonType for the _authoring_ relationship is Book and we want to navigate from Person to Book, the desired `direction` would be set to `TargetToSource` and the desired `role_name` would be _author_of_.
+
+
+
 
 
 # Future Directions
