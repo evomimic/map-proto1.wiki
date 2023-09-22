@@ -3,11 +3,11 @@ This document specifies the design for the _**HolonSpace**_ component of the MAP
 
 # Foundational Concepts
 
-_HolonSpaces_ offer one Holochain `EntryType`: `Holon` and one Holochain `LinkType`: `SmartLink`. Effectively, these can be thought of as the nodes and links of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. MAP _Metaspaces_ allow the set MAP Descriptors to be extended in real-time without having to recompile or redeploy a HolonSpace. Thus, a HolonSpace can store **any** information that can be described by MAP Descriptors.
+_HolonSpaces_ are based on the _Holons_ Holochain Zome that consists of one `EntryType`: `Holon` and one Holochain `LinkType`: `SmartLink`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. MAP _Metaspaces_ allow the set MAP Descriptors to be extended in real-time without having to recompile or redeploy a HolonSpace. Thus, a HolonSpace can store **any** information that can be described by MAP Descriptors.
 
 ## Holon EntryType
 
-MAP Holons are self-describing, active subjects that have _**properties**_, participate in _**relationships**_ and offer _**actions**_. 
+MAP Holons are self-describing, active subjects. The `HolonDescriptor` for a Holon type specifies the set of **_properties_** that each instance of that Holon type stores, the set of **_relationships_** instances participate in, and the set of _**actions**_ that Holons of that type can perform. To conserve space, Holon's only _reference_ (rather than store) their `HolonDescriptors`. 
 
 ```
 pub struct Holon {
@@ -16,8 +16,9 @@ pub struct Holon {
     relationships: RelationshipMap // a map of all of the relationships originating from this Holon  
 }
 ```
+_NOTE: the actions offered by a Holon type are the same for all instances, so there is no need for an actions field with Holon._
 
-The description for a Holon, its properties, relationships and actions is defined by its `HolonDescriptor`. To conserve space, Holon's only _reference_ (rather than store) their `HolonDescriptors`. It is assumed that `HolonDescriptors` (and the `PropertyDescriptors`, `ActionDescriptors`, and `RelationshipDescriptors` they rely on) will be cached, using their `HolonId` as their key. The caching design is described here: (TODO: add wiki for caching design). 
+It is assumed that `HolonDescriptors` (and the `PropertyDescriptors`, `ActionDescriptors`, and `RelationshipDescriptors` they rely on) will be cached, using their `HolonId` as their key. The caching design is described here: (TODO: add wiki for caching design). 
 
 ### Holon Properties
 
@@ -29,7 +30,7 @@ pub struct PropertyMap {
 }
 ```
 
-Values for each of Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a BaseType that determines how values of that property type will be represented in a given language binding. A small set of BaseTypes is supported in the prototype. It is expected that the number of supported BaseTypes will grow as the MAP evolves. 
+Values for each of Holon's properties are represented via the `PropertyValue` enum.  Each MAP property type has a BaseValueType that determines how values of that property type will be represented in a given language binding. A small set of BaseValueTypes is supported in the prototype. It is expected that the number of supported BaseValueTypes will grow as the MAP evolves. 
 
 ```
 pub enum PropertyValue {
