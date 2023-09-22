@@ -51,8 +51,8 @@ Creating a holochain `Link` for a SmartLink requires values for the following pa
 ```
 
 The SmartLink's `direction` property is used to determine how to map its `source_address` and `target_address` to the `Link's` `base_address` and `target_address` fields. Specifically,
-* if `SourceToTarget`, HC `base_address` = SmartLink `source_address` and HC `target_address` = SmartLink `target_address`
-* if `TargetToSource`, HC `base_address` = SmartLink `target_address` and HC `target_address` = SmartLink `source_address` 
+* for SourceToTarget, HC `base_address` = SmartLink `source_address` and HC `target_address` = SmartLink `target_address`
+* for TargetToSource, HC `base_address` = SmartLink `target_address` and HC `target_address` = SmartLink `source_address` 
 
 The `link_type` parameter is always set to `SmartLink`.
 
