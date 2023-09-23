@@ -74,12 +74,13 @@ Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/deve
 | <Separator>			| NullByte		|      1	| [0x00]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | content			| String		|    685	| searchable data (encoded in a canonical form that varies 
-|				| 			|		| by relationship type and role_name)
+|				| 			|		| by relationship type, role_name, and access_path)
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | <Separator>			| NullByte		|      1	| [0x00]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | value				| String		|     12	| ( "-0.999999999" to "0.999999999") included for 
-|				| 			|		| compatibility with TrustAtoms - exact use is TBD
+|				| 			|		| compatibility with TrustAtoms - exact use is TBD 
+|				| 			|		| Consider using as salience prefix (1, 12,123,1234,12345)
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | <Separator>			| NullByte		|      1	| [0x00]
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
