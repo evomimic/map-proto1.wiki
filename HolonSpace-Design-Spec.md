@@ -3,7 +3,7 @@ This document specifies the design for the _**HolonSpace**_ component of the MAP
 
 # Foundational Concepts
 
-_HolonSpaces_ are based on the _Holons_ Holochain Zome that consists of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. A HolonSpace can store **any** information that can be described by MAP Descriptors. MAP _Metaspaces_ allow the set MAP Descriptors to be extended in real-time without having to recompile or redeploy a HolonSpace. 
+_HolonSpaces_ are based on the _Holons_ Holochain Zome that consists of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. A HolonSpace can store **any** information that can be described by MAP Descriptors. MAP _Metaspaces_ allow the set MAP Descriptors to be extended in real-time without having to recompile or redeploy a HolonSpace. A MAP Query Engine supports execution of fairly rich queries on top of the holochain storage layer.
 
 ## Holon EntryType
 
@@ -47,6 +47,49 @@ Holons are related to each other via _holon relationships_. The `RelationshipDes
 
 Holon relationships support a variety of _cardinalities_ (e.g., _1-to-many_, _0-to-many_, _many-to-many_, etc.) and _association semantics_ (e.g., _Composite_, _Aggregate_, _Association_). Since, in general, the target of a relationship might have many values, the result of navigating a relationship is represented as a collection of `HolonReferences`. For a 1-to-1 relationship, that collection will just contain a single reference. 
 
+
+
+# MAP Query Engine
+
+The MAP Query Engine provides a query execution layer on top of the holochain storage layer. Specifically, it supports filtered relationship navigation using a simplified graph database query language (initially [Open Cypher](https://opencypher.org)Open Cypher).
+
+
+## SmartLinks Layer
+
+* Manages creation and deletion of SmartLinks
+* Creates 1 SmartLink for each defined _access_path_spec for a _role_name_ of a relationship.
+* Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering and sorting of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
+
+* Specifically,  
+    * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
+    * AFTER the prolog, encode null-separated values for each of the properties specified in the access_path.
+
+The layer ABOVE the SmartLinks layer can then perform filtering and sorting (and pagination) on the "suffix" of the SmartLink's content field. Note that the `extra` entry is not really required, since I have access to the actual Holon via its ActionHash if I need to access more of its fields than will fit in the SmartLink's content field. Some sort of flag should be included to indicate when values were too long to fit into content.
+    
+
+## Holochain Storage Layer
+
+This layer provides persistent storage functions for instances of `Holon EntryTypes` and `SmartLink LinkTypes`. It also supports retrieval of a Vec<Link> The holochain get_links() function(input: GetLinksInput) -> ExternResult<Vec<Link>>](https://github.com/holochain/holochain/blob/develop/crates/hdk/src/link.rs) provides retrieval of a Vec<
+
+* 
+Use get_link prefixes to select the desired relationship, role_name, and access_path. 
+* The remainder of the tag content can be used to store null separated property_values. The sequence of property_values to store is specified by the access_path.
+
+
+
+```
+pub struct AccessPathSpec {
+    relationship_descriptor: HolonReference,
+    role_name: String,
+    filter_spec: FilterSpec,
+
+    
+}
+
+
+get_related_holons(from_holon: HolonReference, using_access_path: AccessPath) -> ExternResult<Vec<Record>>. The Records returned are HolonReferences.
+
+```
 # Holon Zome Functions
 
 
@@ -54,105 +97,7 @@ Relationships between Holons are realized via `SmartLinks.` A SmartLink is a hol
 
 See the [SmartLinks Design Spec](https://github.com/evomimic/map-proto1/wiki/SmartLinks-Design-Spec) for more info.
 
-# HolonSpace
-
-
 It is assumed that `HolonDescriptors` (and the `PropertyDescriptors`, `ActionDescriptors`, and `RelationshipDescriptors` they rely on) will be cached, using their `HolonId` as their key. The caching design is described here: (TODO: add wiki for caching design). 
-
-### SmartLinks
-
-
-. A `SmartLink` is  structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retreived. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship with _**filtered**_, _**ordered**_ and _**paginated**_ result sets. The design that supports these capabilities is elaborated below.
-
-**Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one ordering_ of _one role_name_**. 
-
-```
-pub struct SmartLink {			
-	source_address: ActionHash, // the id of the Holon that is 
-	target_address: ActionHash, //	
-	direction: LinkDirection, // 	
-	order_spec: HolonReference, // HolonReference Reference to OrderSpec Holon
-	relationship_descriptor: HolonReference, // Reference to RelationshipDescriptor
-	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH
-	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
-	extra: Option<HolonReference>, // Reference to an `EntryHolon` that can contain extra content about this relationship
-}			
-
-pub enum SmartLinkDirection {
-    SourceToTarget, 
-    TargetToSource
-}		
-
-```
-
-
-
-
-
-
-The set of HolonRelationships a Holon can participate in, is described by the set of RelationshipDescriptors that include that Holon's HolonType as the source type or target type of the relationship.
- 
-
-Relationships between Holons are represented using `RelationshipMaps`. 
-
-```
-pub struct RelationshipMap {
-   related_holons: BTreeMap<RoleName, BTreeMap<OrderSpec,RelationshipNavigation>>, 
-}
-
-pub type RoleName:String; // Relationship role_name
-pub type OrderSpecId: HolonReference<OrderSpec>;
-
-```
-
-Each entry in the outer BTreeMap corresponds to a RelationshipMap corresponds to a specific _retrieval order_ of the holons related to the Holon containing this map via a role_name for a relationship.
-
-```
-pub struct RelationshipNavigation {
-   descriptor: HolonReference, // Reference to the RelationshipDescriptor for this relationship
-   filter_spec: HolonReference, // Reference to the FilterSpec for this relationship
-   order_spec: HolonReference, // Reference to the OrderSpec for this flavor of this relationship
-   related_holons: Vec<SmartLink> // A place to store the retreived results of a fetch on this relationship
-
-}
-
-```
-
-
-
-
-
-Because the `actions` are determined by the HolonType (they don't have "values"), they needn't be included in the Holon EntryType itself. Invoking an action involves instantiating an Action objecthe actions available at any point in time are returned in Response objects
-
-
-
-
-
-### Supporting Data Structures
-
-```
-pub struct PropertyMap {
-   properties: BTreeMap<String, PropertyValue>, // where the key is the property_name
-}
-```
-
-
-
-Values for each of the PropertyTypes are represented via the `PropertyValue` enum.
-```
-pub enum PropertyValue {
-   StringValue(StringValue),
-   BooleanValue(bool),
-   IntegerValue(i64),
-   ValueCollection<PropertyType>
-   HolonId(
-}
-```
-
-Since the 
-
-
-## HolonRelationships
 
 
 
