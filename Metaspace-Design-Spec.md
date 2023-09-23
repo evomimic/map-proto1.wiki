@@ -22,19 +22,28 @@ NOTES:
 
 ## Relationship Descriptors
 
-_RelationshipDescriptors_ describe uni-directional relationships between two Holon Types. Each descriptor defines a relationship in one direction only. Reciprocal relationships can be denoted via references between their two descriptors. There are some consistency management concerns that arise with this design, but the conceptual simplicity and intuitive nature of uni-directional relationships seems worth it.
-
-It is hoped that by adding support for `RelationshipDescriptors` to the prototype we can eliminate the need for `CompositePropertyDescriptors`. `RelationshipDescriptors` essentially serve the same role, but in a much more general purpose way.
-
-This story is focused on adding `RelationshipDescriptor` to the set of supported `EntryTypes` within `Metaspaces`. This involves
-
-- [ ] Scaffolding `RelationshipDescriptor` as a new `EntryType` within the `descriptors_integrity` and `descriptors` zomes
-- [ ] Adding detailed definitions of `RelationshipDescriptor` in shared_types
-- [ ] Adding sweetest test fixtures and test functions in order to exercise the functionality for `RelationshipDescriptors`
-
-### RelationshipDescriptor Struct Definition
+_RelationshipDescriptors_ describe bi-directional relationships between a `source_holon_type` and a `target_holon_type`. In general, relationships can be navigated in either direction (_from-source-to-target_ or _from-target-to-source_), but navigation can be disallowed in one or the other direction (but not both). 
 
 ```
+pub struct RelationshipDescriptor {
+     header: TypeHeader, // the type_name property within the header serves as the name for the relationship
+     source_holon_type: HolonReference,
+     target_holon_type: HolonReference,
+     forward_direction: RelationshipRole, // from-source-to-target
+     inverse_direction: RelationshipRole, // from-target-to-source
+}
+
+pub struct RelationshipRole { // describes one direction of its parent relationship
+     navigation_is_allowed: bool // if true, navigation via this role is allowed
+     min_to_cardinality: Integer,
+     max_to_cardinality: Integer,
+     deletion_semantic: DeletionSemantic,
+     to_data_type: ToDataType,
+     offered_access_paths: AccessPathTemplate,
+     affinity: Integer, // how strong is the affinity of the from_holon to the to_holon (affects embedding)
+
+}
+
 pub enum DeletionSemantic {
      Allow, // deleting from_holon has no impact on the to_holon(s)
      Block, // prevent deletion of from_holon if any to_holons are related
@@ -42,24 +51,7 @@ pub enum DeletionSemantic {
 }
 
 ```
-
-```
-pub enum RelationshipSemantic {
-     Composite,
-     Aggregate,
-     Association,
-}
-```
-
-For the moment, I've decided to include the above enum as part of the RelationshipDescriptor, but with mixed feelings. Strictly speaking, I think it is unnecessary as the precise semantics implied by these options is already covered by the combination of:
-
-- Composite, `from_cardinality` = 1, `to_cardinality` >0, `deletion_semantic` = Propagate
-- Aggregation, `from_cardinality` = 1, `to_cardinality` >=0, `deletion_semantic` = Propagate | Block
-- Association, `from_cardinality` = 0, `to_cardinality` >=0, `deletion_semantic` = Allow
-
-
-```
-pub enum DataType {
+pub enum ToDataType {
      DirectReference, // only applies to relationships whose to_cardinality = 0 or 1
      Set, // un-ordered, duplicates allowed
      Map, // a.k.a., Dictionary, <Key,Value> pairs.
@@ -67,6 +59,32 @@ pub enum DataType {
      
 }
 ```
+
+
+
+
+A RelationshipRole describes each direction for a relationship. Each direction is identified by a `role_name`. Note that precise terminology is used to try to help dispel confusion. The RelationshipRole uses the terms _from_ and _to_. In the RelationshipRole in the forward direction, _from_ refers to the source holon and _to_ refers to the target holon. In the inverse_direction, _from_ refers to the target holon and _to_ refers to the source holon
+
+Each role defines the semantics from the perspective of a single _from-holon_.   
+* `min_to_cardinality` specifies a constraint on the minimum number of instances of the "to-holon" are allowed for a single _from-holon_.
+* `max_to_cardinality` specifies a constraint on the maximum number of instances of the "to-holon" are allowed for a single _from-holon_.
+
+
+```
+
+Those familiar with UML may be accustomed to using the terms, Composition, Aggregation, or Association to describe relationship semantics. To avoid ambiguity about the semantics implied by these options, but semantics are spelled out more precisely in terms of cardinalities and deletion_semantic: 
+
+- Composite, `from_cardinality` = 1, `to_cardinality` >0, `deletion_semantic` = Propagate
+- Aggregation, `from_cardinality` = 1, `to_cardinality` >=0, `deletion_semantic` = Propagate | Block
+- Association, `from_cardinality` = 0, `to_cardinality` >=0, `deletion_semantic` = Allow
+
+
+
+
+```
+
+
+
 
 ```
 pub struct RelationshipDescriptor {
