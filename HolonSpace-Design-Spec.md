@@ -3,7 +3,7 @@ This document specifies the design for the _**HolonSpace**_ component of the MAP
 
 # Foundational Concepts
 
-_HolonSpaces_ are based on the _Holons_ Holochain Zome that consists of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. A HolonSpace can store **any** information that can be described by MAP Descriptors. MAP _Metaspaces_ allow the set MAP Descriptors to be extended in real-time without having to recompile or redeploy a HolonSpace. A MAP Query Engine supports execution of fairly rich queries on top of the holochain storage layer.
+_HolonSpaces_ are based on the _Holons_ Holochain Zome that consists of the `Holon` `EntryType` and the `SmartLink` `LinkType`. Effectively, these can be thought of as the _nodes_ and _links_ of a graph database. `Holons` and `SmartLinks` reference and rely on _MAP Descriptors_ that are managed in shared _Metaspaces_. A HolonSpace can store **any** information that can be described by MAP Descriptors. MAP _Metaspaces_ allow the set MAP Descriptors to be extended in real-time without having to recompile or redeploy a HolonSpace. A _**MAP Query Engine**_ supports execution of fairly rich queries on top of the holochain storage layer.
 
 ## Holon EntryType
 
@@ -13,10 +13,11 @@ MAP Holons are self-describing, active subjects. The `HolonDescriptor` for a Hol
 pub struct Holon {
     descriptor: HolonReference, // a reference to (a specific version of) the HolonDescriptor that describes this Holon and its properties, relationships, and actions   
     properties: PropertyMap, // values for the scalar properties of this holon
-    relationships: RelationshipMap // a map of all of the relationships originating from this Holon  
+    relationships: RelationshipMap, // a map of all of the relationships originating from this Holon 
+    affordances: AffordanceMap, // the set of affordance (invokable actions) offered by this Holon in its current state
 }
 ```
-_NOTE: the affordances offered by a Holon type are the same for all instances, so there is no need for an actions field with Holon._
+
 
 ### Holon Properties
 
