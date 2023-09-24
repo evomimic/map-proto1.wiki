@@ -39,7 +39,7 @@ pub struct RelationshipRole { // describes one direction of its parent relations
      max_to_cardinality: Integer,
      deletion_semantic: DeletionSemantic,
      to_data_type: ToDataType,
-     offered_access_paths: AccessPathTemplate,
+     offered_access_paths: Option<BTreeMap<String,AccessPathMap>>, // 
      affinity: Integer, // how strong is the affinity of the from_holon to the to_holon (affects embedding)
 
 }
@@ -50,7 +50,6 @@ pub enum DeletionSemantic {
      Propagate, // if from_holon is deleted, then also delete any related to_holons
 }
 
-```
 pub enum ToDataType {
      DirectReference, // only applies to relationships whose to_cardinality = 0 or 1
      Set, // un-ordered, duplicates allowed
@@ -58,7 +57,24 @@ pub enum ToDataType {
      List, // a.k.a., a Vector or array
      
 }
+
 ```
+
+
+
+
+```
+pub struct AccessPathMap {
+    path_specs: BTreeMap<String, BTreeMap<String,AccessPathSpec>>,
+    
+}
+
+pub struct AccessPathSpec {
+    property_name_list: Vec<String>,
+}
+
+```
+
 
 
 
