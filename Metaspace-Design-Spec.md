@@ -35,7 +35,7 @@ pub struct RelationshipDescriptor {
 
 ```
 
-###
+### RelationshipRoles
 
 A `RelationshipRole` describes one direction for a relationship. 
 
@@ -113,37 +113,6 @@ Each access path is identified by a unique name. This name is used as the Key in
 Each `AccessPathSpec` specifies a list of property_names defined on the to-holon-type that should be populated in the SmartLinks created for that access path. By including values for those properties in the SmartLink, the _MAP Query Engine_ can filter and sort SmartLinks without having to retrieve the "to-holon" for each link.
 
 
-
-
-
-
-
-
-
-
-
-```
-
-
-
-
-```
-pub struct RelationshipDescriptor {
-     header: TypeHeader, // the type_name property within the header serves as the name for the relationship
-     source_holon_type: HolonReference,
-     target_holon_type: HolonReference,
-     forward_direction: RelationshipRole, // from source-to-target
-     inverse_direction: RelationshipRole, // from target-to-source
-}
-
-pub struct RelationshipRole { // describes one direction of its parent relationship
-     to_cardinality: Integer,
-     relationship_semantic: RelationshipSemantic,
-     deletion_semantic: DeletionSemantic,
-     affinity: Integer, // how strong is the affinity of the from_holon to the to_holon (affects embedding)
-}
-
-```
 
 NOTE: we probably want to update the definition of HolonReference to include a HolonType property. This will allow (run-time) type-checking. For example, requests to add a Holon as the target for a HolonReference can check that the type of the Holon matches the intended target type specified in the HolonReference.
 
