@@ -1,43 +1,19 @@
 # SmartLinks
 
-At its core, all MAP information can be represented as self-describing **_Holons_** or **_HolonRelationships_**. Each _Holon_ includes a reference to its `HolonDescriptor`. Each _HolonRelationship_ includes a reference to its `RelationshipDescriptor`. 
+`SmartLinks` provide a way to leverage holochain Links to facilitate associative query resolution of a relationship without (as much as possible) requiring linked Holon entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
 
-The `RelationshipDescriptor` specifies a _source_ HolonType and a _target_ HolonType for the relationship. We want to allow navigation of that relationship from either the _source_ side or the _target_ side. The `RelationshipDescriptor` specifies a `role_name` for each direction of the relationship. For example, consider the _authoring_ relationship between `Book` (source HolonType) and `Person` (target HolonType). 
-* Book -> _authored_by_ -> Person 
-* Person -> _author_of_ -> Book
-
-The _authored_by_ `role_name` can be used to retrieve the collection of Persons that are authors of a given book
-The `author_of` `role_name` can be used to retrieve the collection of Books that a given person has (co-)authored. 
-
-In holochain, MAP _Holons_ are realized via the `Holon` `EntryType` and MAP _HolonRelationships_ are realized via the `SmartLinks` `LinkType`. A `SmartLink` is structured to facilitate associative query resolution of a relationship without (as much as possible) requiring linked entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for (eventually) supporting _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
-
-## SmartLink Structure
-
-Each `SmartLink` represents a linkage between _one source holon_ and _one target holon_ for _one role_name_ of a relationship. Thus, to navigate the relationship in both directions requires **_two_** `SmartLinks` -- one for each direction. 
-
-The Rust definition of a SmartLink is as follows:
-
-```
-pub struct SmartLink {			
-	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
-	source_address: ActionHash, // the id of the Holon that is the source for this relationship
-	target_address: ActionHash, //the id of the Holon that is the target for this relationship
-	direction: SmartLinkDirection, // determines role_name and which address is used as the base address in the Link 	
-	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH bytes, see below for the encoding of this content
-	value: SmartLinkValue, // ( "-0.999999999" to "0.999999999") -- 12 bytes (for compatibility with TrustAtoms)
-	extra: Option<HolonReference>, // Reference to a `LinkProperties` holon that can contain extra content about this link instance
-}			
-
-pub enum SmartLinkDirection {
-    SourceToTarget, // 
-    TargetToSource,
-}
-
-```
 
 ## Adding a Holon to a Relationship
 
-SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_.
+The design of `SmartLinks` is closely tied (and dependent upon) the design of MAP `RelationshipDescriptors` (see [Metaspace Design Spec](https://github.com/evomimic/map-proto1/wiki/Metaspace-Design-Spec)).
+
+Each `SmartLink` represents a linkage between _one from-holon_ and _one to-holon_ for _one access_path_ for _one role_name_ of a relationship. Each of these elements is explained below.
+
+MAP RelationshipDescriptors describe _bi-directional_ relationships between a `source_holon_type` and a `target_holon_type`. Each direction of the relationship (from-source-to-target or from-target-to-source) is described by a RelationshipRole. In general, relationships can be navigated in either direction, but navigation can be disallowed in one or the other direction (but not both). A navigable role, is a relationship role for which `navigation_is_allowed` is `true`. 
+
+## Adding a Holon to a Relationship
+
+SmartLink creation is triggered when a _target holon_ is added to a relationship for a _source holon_. SmartLinks need to be added for each access_path for each navigable role for this relationship. 
 
 Suppose we wanted to add Fritjof Capra (target holon) as an _author_of_ the book, _The Systems View of Life_ (source holon). In order to support navigation in either direction, two SmartLinks need to be created -- one from the _Fritjof Capra_ holon for the _author_of_ `role_name` and one for _The Systems View of Life_ for the _authored_by_ `role_name`.
 
@@ -58,6 +34,7 @@ The `link_type` parameter is always set to `SmartLink`.
 
 The `tag` parameter is encoded from various SmartLink fields as shown in the following table:
 
+
 ## Grammar for encoding SmartLink tags	
 
 Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
@@ -69,38 +46,58 @@ Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/deve
 | direction			| Unicode character	|      2	| [0x21][0x92] (unicode →) means: HC target = SL target
 |				| 			|		| [0x21][0xA9] (unicode ↩) means: HC target = SL source
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| role_name			| String		|     90	| the role_name of the relationship in this direction
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| content			| String		|    685	| searchable data (encoded in a canonical form that varies 
-|				| 			|		| by relationship type, role_name, and access_path)
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| value				| String		|     12	| ( "-0.999999999" to "0.999999999") included for 
-|				| 			|		| compatibility with TrustAtoms - exact use is TBD 
-|				| 			|		| Consider using as salience prefix (1, 12,123,1234,12345)
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| <Separator>			| NullByte		|      1	| [0x00]
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| bucket			| String		|      9	| random 9 characters for bucketing purposes (per TrustAtom)
-|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | relationship_descriptor	| ActionHash		|     53	| identifier for (a specific version) of the 
 |				| or EntryHash?		|		| RelationshipDescriptor that provides metadata about this
 |				| 			|		| relationship. Use EntryHash instead?
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| extra				| Option<EntryHash>	|     53	| If it is desired to store additional metadata about this 
-|				| 			|		| link than can fit in a holochain LinkTag, then a
-|				| 			|		| LinkProperties entry can be created in the DHT to store				|				| 			|		| additional properties of this link. 
-|				| 			|		| NOTE: these properties are not searchable without
-|				| 			|		| retrieving the extra entry
+| role_name			| String		|     90	| the role_name of the relationship in this direction
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-| unused			| n/a			|    112	| reserved for future use
+| <Separator>			| NullByte		|      1	| [0x00], delimits the end of the role_name value
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
-
+| access_path			| String		|     90	| associates this link with an access path
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| <Separator>			| NullByte		|      1	| [0x00]
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| rating			| String		|      5    	| A prefix-selectable "5-start" rating value for this 
+| 				| 			|    		| relationship. "1", "12", "123", "1234", "12345". To
+| 				| 			|    		| select all links with a rating of 3 or more stars, use
+| 				| 			|    		| "123".
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| <Separator>			| NullByte		|      1	| [0x00]
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| property_values		| String		|    600	| Values available for Query Engine to filter/sort on
+| 				| 			|    		| without having to fetch target holon. The properties
+| 				| 			|    		| included here are determined by the selected access_path
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
+| unused			| n/a			|    179	| reserved for future use
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 
 ```
+
+
+The Rust definition of a SmartLink is as follows:
+**_TODO: need to firm up design to determine proper SmartLink structure. What is used for input? What is returned from queries? To what extent is encoding assumed to be happen outside this struct?_**
+
+```
+pub struct SmartLink {			
+	relationship_descriptor: HolonReference, // Reference to the RelationshipDescriptor associated with this SmartLink
+	source_address: ActionHash, // the id of the holon that is the source for this relationship
+	target_address: ActionHash, //the id of the holon that is the target for this relationships
+	direction: SmartLinkDirection, // determines role_name and which address is used as the base address in the Link 
+        access_path: AccessPathSpec, // specifies which of the relationship role's offered_access_paths applies to this link	
+	content: LinkTagContent, // String of no more than MAX_LINK_CONTENT_LENGTH bytes, see below for the encoding of this content
+	rating: SmartLinkRating, // 5-Star rating string
+	extra: Option<HolonReference>, // Reference to a `LinkProperties` holon that can contain extra content about this link instance
+}			
+
+pub enum SmartLinkDirection {
+    SourceToTarget, // 
+    TargetToSource,
+}
+
+```
+
+
 
 ## Removing a Holon from a Relationship
 
