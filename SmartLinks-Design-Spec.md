@@ -1,6 +1,15 @@
 # SmartLinks
 
+
 `SmartLinks` provide a way to leverage holochain Links to facilitate associative query resolution of a relationship without (as much as possible) requiring linked Holon entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
+
+* Manages creation and deletion of SmartLinks
+* Creates 1 SmartLink for each defined _access_path_spec for each navigable _role_name_ of a relationship.
+* Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
+
+* Specifically,  
+    * put role_name and access_path_name at the beginning of the content field (prolog), to allow idk get_links() prefix filtering. This will return a vector of SmartLinks consisting of only those links associated with the specified base_holon, for a specified access_path for a relationship role_name.
+    * AFTER the prolog, encode null-separated values for each of the properties specified in the access_path.
 
 
 ## Adding a Holon to a Relationship
