@@ -1,3 +1,6 @@
+# NOTE!  
+The wiki page for SmartLinks has been moved to the map-holons repository. See [MAP Query Engine -- SmartLinks](https://github.com/evomimic/map-holons/wiki/MAP-Query-Engine-%E2%80%90%E2%80%90-SmartLinks)
+
 # SmartLinks
 
 
