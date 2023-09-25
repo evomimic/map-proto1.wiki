@@ -17,7 +17,7 @@
 
 [MAP Prototype Architecture](https://github.com/evomimic/map-proto1/wiki/MAP-Prototype-Architecture)
 * [DAHN Design Spec](https://github.com/evomimic/map-proto1/wiki/DAHN-Design-Spec)
-* [SmartLinks Design Spec](https://github.com/evomimic/map-proto1/wiki/SmartLinks-Design-Spec)*
+* [SmartLinks Design Spec-Obsolete](https://github.com/evomimic/map-proto1/wiki/SmartLinks-Design-Spec-(OBSOLETE))*
 * [HolonSpace Design Spec](https://github.com/evomimic/map-proto1/wiki/HolonSpace-Design-Spec)*
 * [Metaspace Design Spec](https://github.com/evomimic/map-proto1/wiki/Metaspace-Design-Spec)
 * [Shared vs. Dedicated Property Type Descriptors](https://github.com/evomimic/map-proto1/wiki/Shared-or-Dedicated-Property-Descriptors)
