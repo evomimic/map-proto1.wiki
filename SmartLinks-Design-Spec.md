@@ -3,8 +3,9 @@
 
 `SmartLinks` provide a way to leverage holochain Links to facilitate associative query resolution of a relationship without (as much as possible) requiring linked Holon entries to be retrieved. The concept and design of `SmartLinks` was inspired by the `TrustAtom` concept pioneered within the [TrustGraph project](https://github.com/trustgraph/trustgraph-holochain). `SmartLinks` allow the MAP to support _**bi-directional navigation**_ of any relationship. They also lay the foundation for the _MAP Query Engine_ to support _**filtered**_, _**ordered**_ and _**paginated**_ result sets. 
 
+The MAP SmartLinks Component  
 * Manages creation and deletion of SmartLinks
-* Creates 1 SmartLink for each defined _access_path_spec for each navigable _role_name_ of a relationship.
+* Creates 1 SmartLink for each defined **_access_path_** for each navigable **_role_name_** of a **_relationship_**.
 * Encodes various information in the tag field of a holochain Link, to support prefix filtering by get_links() and SmartLink filtering, sorting and pagination of the retrieved links in a way that minimizes the need to retrieve the associated Holon.
 
 * Specifically,  
@@ -14,7 +15,7 @@
 
 ## Adding a Holon to a Relationship
 
-The design of `SmartLinks` is closely tied (and dependent upon) the design of MAP `RelationshipDescriptors` (see [Metaspace Design Spec](https://github.com/evomimic/map-proto1/wiki/Metaspace-Design-Spec)).
+The design of `SmartLinks` is closely tied to (and dependent upon) the design of MAP `RelationshipDescriptors` (see [Metaspace Design Spec](https://github.com/evomimic/map-proto1/wiki/Metaspace-Design-Spec)).
 
 Each `SmartLink` represents a linkage between _one from-holon_ and _one to-holon_ for _one access_path_ for _one role_name_ of a relationship. Each of these elements is explained below.
 
@@ -49,6 +50,7 @@ The `tag` parameter is encoded from various SmartLink fields as shown in the fol
 Holochain Link tags [Link tags](https://github.com/holochain/holochain/blob/develop/crates/holochain_zome_types/src/link.rs#L110) are limited to 1K bytes in length. 
 ```		
 | Field				| Field Type		| Length(bytes)	| Comments
+|-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
 | header_bytes			| Unicode character	|      2	| ₷ [0xE2][0x82][0xB7] identifies this as a SmartLink tag
 |-------------------------------|-----------------------|---------------|----------------------------------------------------------|
