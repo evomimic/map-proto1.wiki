@@ -1,3 +1,5 @@
+OBSOLETE -- this content was moved to [MAP Holon Descriptors](https://github.com/evomimic/map-descriptors2/wiki/MAP-Holon-Descriptors)
+
 The need to express references to another object arises in multiple guises within the MAP. Holon Relationships are one obvious example. But because they can vary in cardinality (e.g., 1:1, 1:n, n:m), they are more general than what I mean by Object References.
 
 A better example might be shared _property type descriptors_ (see [Shared vs. Dedicated Property Type Descriptors](https://github.com/evomimic/map-proto1/wiki/Shared-or-Dedicated-Property-Descriptors). If they are to be shared, they need to be separately stored (i.e., as Holons) and referenced from multiple HolonDescriptor properties.
